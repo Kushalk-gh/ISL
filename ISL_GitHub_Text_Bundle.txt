@@ -1,0 +1,134 @@
+ISL PROJECT TEXT BUNDLE
+=======================
+
+Purpose
+-------
+Text-based inventory for the project snapshot committed locally as
+3b1d4cf (Add ISL project). The source, dataset videos, generated outputs, and
+workflow image remain separate Git files in that commit. Binary media cannot
+be represented as readable pasted text; this document identifies those files
+rather than embedding lossy or enormous text encodings.
+
+Repository
+----------
+Remote: https://github.com/Kushalk-gh/ISL.git
+Branch: main
+Commit containing original project files: 3b1d4cf
+
+ROOT README.md
+--------------
+# ISL
+
+ROOT .gitignore
+---------------
+venv/
+**/.venv*/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+packages/
+*~
+
+ISL-Text-to-Skeleton/requirements.txt
+-------------------------------------
+altair==6.3.0
+anyio==4.15.1
+attrs==26.1.0
+certifi==2026.7.22
+charset-normalizer==3.5.2
+click==8.5.0
+h11==0.16.0
+idna==3.20
+itsdangerous==2.2.0
+Jinja2==3.1.6
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+MarkupSafe==3.0.4
+narwhals==2.27.1
+numpy==2.5.4
+opencv-python==5.0.0.93
+packaging==26.3
+pandas==3.0.6
+pillow==12.3.0
+protobuf==7.36.2
+pyarrow==26.0.0
+pydeck==0.9.3
+python-dateutil==2.9.0.post0
+python-multipart==0.0.32
+referencing==0.37.0
+requests==2.34.2
+rpds-py==2026.9.1
+six==1.17.0
+starlette==1.8.0
+streamlit==1.66.0
+typing_extensions==4.16.0
+urllib3==2.8.0
+uvicorn==0.54.0
+watchdog==6.0.0
+websockets==17.2
+
+ISL-Text-to-Skeleton/project_files.txt
+--------------------------------------
+./app.py
+./output/Accelerated_keypoints.json
+./output/Accelerated_rtmpose_only.mp4
+./output/Accelerated_side_by_side.mp4
+./output/generated_keypoints.json
+./output/generated_skeleton.mp4
+./output/preview.jpg
+./output/preview_speed.mp4
+./output/rtmpose_test.jpg
+./process_sign_video.py
+./project_files.txt
+./__pycache__/app.cpython-311.pyc
+./__pycache__/process_sign_video.cpython-311.pyc
+./requirements.txt
+./requirements.txt~
+./src/dataset_loader.py
+./src/pose_extractor.py
+./src/sign_mapper.py
+./src/skeleton_renderer.py
+./src/text_processor.py
+./test_rtmpose.py
+./.venv/pyvenv.cfg
+
+Important source files in the original committed snapshot
+--------------------------------------------------------
+ISL-Text-to-Skeleton/app.py
+ISL-Text-to-Skeleton/process_sign_video.py
+ISL-Text-to-Skeleton/test_rtmpose.py
+ISL-Text-to-Skeleton/src/dataset_loader.py
+ISL-Text-to-Skeleton/src/pose_extractor.py
+ISL-Text-to-Skeleton/src/sign_mapper.py
+ISL-Text-to-Skeleton/src/skeleton_renderer.py
+ISL-Text-to-Skeleton/src/text_processor.py
+
+The complete source contents are preserved as ordinary files in commit 3b1d4cf.
+The five src/*.py modules listed above are empty in that snapshot.
+
+Dataset and output assets in the original committed snapshot
+------------------------------------------------------------
+ISL-Text-to-Skeleton/dataset/sentence_signs/*.mp4
+ISL-Text-to-Skeleton/dataset/videos/Accelerated.mp4
+ISL-Text-to-Skeleton/output/Accelerated_keypoints.json
+ISL-Text-to-Skeleton/output/Accelerated_rtmpose_only.mp4
+ISL-Text-to-Skeleton/output/Accelerated_side_by_side.mp4
+ISL-Text-to-Skeleton/output/generated_keypoints.json
+ISL-Text-to-Skeleton/output/generated_skeleton.mp4
+ISL-Text-to-Skeleton/output/preview.jpg
+ISL-Text-to-Skeleton/output/preview_speed.mp4
+ISL-Text-to-Skeleton/output/rtmpose_test.jpg
+prjt files/Text-to-ISL Skeleton Animation Workflow.png
+
+The full asset filenames and contents are retained in the original Git commit.
+The project snapshot contains 112 files total. Local virtual environments,
+the root packages/ wheel cache, and editor backup files are excluded by the
+repository .gitignore.
+
+Push note
+---------
+The project commit and this bundle are local until GitHub is reachable. The
+last attempted push failed because this environment could not resolve
+ github.com. After network/DNS access is restored, push the branch with:
+
+git push -u origin main

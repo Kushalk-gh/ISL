@@ -1,0 +1,9 @@
+venv/
+**/.venv*/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+packages/
+*~prjt files/ISL_Prjt_Backups/
+*.zip
+*.tar.gz
