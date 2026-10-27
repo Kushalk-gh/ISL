@@ -23,14 +23,69 @@ OUTPUT_JSON = OUTPUT_DIR / "generated_keypoints.json"
 
 VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi", ".mkv"}
 WIDTH, HEIGHT = 960, 540
-TARGET_SHOULDER_WIDTH = 180.0
-ANCHOR_X, ANCHOR_Y = WIDTH / 2, 165.0
-PLAYBACK_SPEED = 0.8
-BODY_THRESHOLD = 0.25
-HAND_THRESHOLD = 0.22
-HAND_MAX_LINE_LENGTH = 65.0
-BODY_MAX_LINE_LENGTH = 230.0
-WRIST_BRIDGE_MAX_LENGTH = 100.0
+# ---- Body layout: everything is derived from these, in canvas pixels ----------
+# Anatomical ratios: torso height ~1.3x shoulder width, hips ~0.67x shoulder width,
+# head height ~0.55x shoulder width. Shoulders sit high so the figure uses the
+# canvas; hanging wrists land near hip level and fingertips stay above the caption
+# band (y = HEIGHT - 72).
+TARGET_SHOULDER_WIDTH = 170.0
+SHOULDER_Y = 122.0
+TORSO_HEIGHT_RATIO = 1.3
+HIP_WIDTH_RATIO = 0.67
+HEAD_RADIUS_RATIO = 0.27
+# Fixed shoulder anchor keeps the torso from jumping/resizing between frames.
+# Must equal the shoulder y used by draw_skeleton so arms join the torso.
+ANCHOR_X, ANCHOR_Y = WIDTH / 2, SHOULDER_Y
+# Uniform up-scaling cap (1.0 = never enlarge). Uniform scaling keeps joint geometry.
+MAX_POSE_UPSCALE = 2.0
+PLAYBACK_SPEED = 1.0
+
+# Sign-action boundary detection:
+# trim only trailing idle/resting frames after sustained low hand motion.
+# These are conservative defaults and should be tuned against actual ISL clips.
+ACTION_BOUNDARY_ENABLED = True
+ACTION_MOTION_THRESHOLD = 2.2       # mean wrist/palm movement in pixels per frame
+ACTION_MIN_ACTIVE_FRAMES = 8        # avoid treating tiny jitters as a sign action
+ACTION_IDLE_CONFIRM_FRAMES = 10     # confirm a sustained resting pose
+ACTION_END_HOLD_FRAMES = 5          # retain a short natural ending pause
+ACTION_MIN_CLIP_FRAMES = 12         # never trim a clip below this length
+# Rest = no hand is raised: even the HIGHEST wrist hangs this many shoulder-widths
+# below the shoulder line (hip line = 1.3). Measured on real data: a hand signing at
+# belly level sits at 0.68-0.83; clip lead-in/lead-out frames sit at 0.9-1.1.
+# Shoulder-relative (not hip-relative) because clips are often cropped at the waist.
+# Raise toward 1.1 if real signs start getting trimmed; lower to trim more.
+REST_WRIST_SHOULDER_WIDTHS = 0.9
+# Hand drawing gate: a hand is drawn only if enough keypoints are confident and
+# their bounding box is plausible. Otherwise only the wrist dot is drawn.
+HAND_MIN_CONFIDENT_POINTS = 12      # of 21
+HAND_MIN_SPAN, HAND_MAX_SPAN = 25.0, 200.0   # px, diagonal of confident points
+ARM_COLOR = (170, 120, 255)         # BGR; distinct from torso (light blue)
+FINGER_THICKNESS = 3
+FINGER_THICKNESS_SMALL = 2          # used when the hand is small, so short bones don't smear
+SMALL_HAND_REF = 50.0               # wrist->finger-base length (px) below which a hand is "small"
+# ---- Continuous performance ---------------------------------------------------
+# One unbroken sentence: hands never return to rest between signs. All hands-down
+# frames at clip edges are trimmed, and signs are joined by a smooth pose blend.
+# Only this short join is interpolated; all sign movement comes from the clips.
+CONTINUOUS_SIGNING = True
+TRANSITION_FRAMES = 10              # MAX blend length between signs
+TRANSITION_MIN_FRAMES = 2           # similar poses need only a short join (no dead pause)
+TRANSITION_PX_PER_FRAME = 9.0       # blend length ~ arm travel distance / this
+# Passive-hand ready pose. One-handed signs leave the other arm hanging in the source
+# clips. With this ON, a hanging arm is blended into a fixed raised ready position
+# (forearm up in front of the chest) so hands stay raised for the whole sentence.
+# This position is NOT from the source clips. Set False to show the true source arm.
+PASSIVE_HAND_READY_POSE = True
+PASSIVE_HANG_SW = 1.0               # wrist at/below this many shoulder-widths = hanging
+READY_BLEND_WINDOW = 9              # frames used to ease into/out of the ready pose
+HAND_GAP_FILL_MAX_FRAMES = 4        # bridge dropouts of a hand point up to this many frames
+# Pose model speed/accuracy: "lightweight" (current), or try "balanced"/"performance".
+POSE_MODE = "lightweight"
+BODY_THRESHOLD = 0.30
+HAND_THRESHOLD = 0.30
+HAND_MAX_LINE_LENGTH = 40.0
+BODY_MAX_LINE_LENGTH = 200.0
+WRIST_BRIDGE_MAX_LENGTH = 48.0
 
 
 # ------------------------------------------------------------
@@ -74,39 +129,134 @@ def sentence_to_gloss(text):
     return [word.upper() for word in words if word.upper() not in STOP_WORDS]
 
 
+# Verified filename aliases. Add aliases here only when they genuinely refer
+# to the same sign; broad token matching is ranked below exact/verified matches.
+GLOSS_FILENAME_ALIASES = {
+    "HOUSE": ["HOUSE_HOME", "HOME"],
+    "MOTHER": ["MOTHER_MOM", "MOM"],
+    "FATHER": ["FATHER_DAD", "DAD"],
+    "ME": ["I_ME", "MYSELF"],
+    "COLOUR": ["COLOR"],
+}
+
+
 def normalize_filename(name):
     return re.sub(r"[^A-Z0-9]", "", name.upper())
 
 
-def find_video_for_gloss(gloss):
+def filename_tokens(name):
+    return [token for token in re.split(r"[^A-Z0-9]+", name.upper()) if token]
+
+
+def find_video_candidates_for_gloss(gloss):
+    """Return ranked local video candidates without renaming any source files."""
     wanted = normalize_filename(gloss)
-    matches = []
     if not DATASET_DIR.exists():
-        return None
+        return []
+
+    aliases = {
+        normalize_filename(alias)
+        for alias in GLOSS_FILENAME_ALIASES.get(gloss.upper(), [])
+    }
+    candidates = []
 
     for path in DATASET_DIR.rglob("*"):
         if not path.is_file() or path.suffix.lower() not in VIDEO_EXTENSIONS:
             continue
-        if normalize_filename(path.stem) == wanted:
-            matches.append(path)
 
-    matches.sort(key=lambda p: ("sentence_signs" not in str(p).lower(), len(str(p))))
-    return matches[0] if matches else None
+        stem_norm = normalize_filename(path.stem)
+        tokens = filename_tokens(path.stem)
+        tokens_norm = [normalize_filename(token) for token in tokens]
+
+        if stem_norm == wanted:
+            rank = 0                       # Exact filename: HOUSE.mp4
+        elif stem_norm in aliases:
+            rank = 1                       # Verified alias filename: HOME.mp4
+        elif any(
+            normalize_filename(alias) == stem_norm
+            for alias in GLOSS_FILENAME_ALIASES.get(gloss.upper(), [])
+        ):
+            rank = 1
+        elif wanted in tokens_norm:
+            rank = 2                       # Token match: House_Home.mp4
+        elif any(alias in tokens_norm for alias in aliases):
+            rank = 3                       # Alias token in descriptive filename
+        else:
+            # Avoid fuzzy substring matches that can select a semantically wrong sign.
+            continue
+
+        # Prefer more specific candidates, then shorter paths; do not rename files.
+        candidates.append((rank, len(tokens), len(str(path)), path))
+
+    candidates.sort(key=lambda item: (
+        item[0],
+        item[1],
+        "sentence_signs" not in str(item[3]).lower(),
+        item[2],
+    ))
+    return [item[3] for item in candidates]
+
+
+def find_video_for_gloss(gloss):
+    """Compatibility wrapper: select the highest-ranked candidate, if any."""
+    candidates = find_video_candidates_for_gloss(gloss)
+    return candidates[0] if candidates else None
+
+
+def draw_caption(canvas, gloss):
+    """Draw the current gloss in a dedicated bottom band."""
+    caption = str(gloss).replace("_", " ").strip().upper()
+    band_top = HEIGHT - 72
+    cv2.rectangle(canvas, (0, band_top), (WIDTH, HEIGHT), (24, 24, 24), -1)
+    cv2.line(canvas, (0, band_top), (WIDTH, band_top), (90, 90, 90), 1, cv2.LINE_AA)
+
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    font_scale = 1.0
+    thickness = 2
+    max_width = WIDTH - 60
+    while font_scale > 0.55:
+        text_size = cv2.getTextSize(caption, font, font_scale, thickness)[0]
+        if text_size[0] <= max_width:
+            break
+        font_scale -= 0.05
+
+    text_size = cv2.getTextSize(caption, font, font_scale, thickness)[0]
+    x = max(20, (WIDTH - text_size[0]) // 2)
+    y = band_top + (72 + text_size[1]) // 2
+    cv2.putText(canvas, caption, (x, y), font, font_scale,
+                (255, 255, 255), thickness, cv2.LINE_AA)
+    return canvas
+
+
+def resize_keep_aspect(frame, width=WIDTH, height=HEIGHT):
+    """Fit a frame into width x height without stretching; pad with black bars."""
+    h, w = frame.shape[:2]
+    if w == width and h == height:
+        return frame
+    scale = min(width / w, height / h)
+    new_w, new_h = max(1, int(round(w * scale))), max(1, int(round(h * scale)))
+    resized = cv2.resize(frame, (new_w, new_h), interpolation=cv2.INTER_AREA)
+    canvas = np.zeros((height, width, 3), dtype=np.uint8)
+    x0, y0 = (width - new_w) // 2, (height - new_h) // 2
+    canvas[y0:y0 + new_h, x0:x0 + new_w] = resized
+    return canvas
 
 
 @st.cache_resource
 def load_pose_model():
-    return Wholebody(mode="lightweight", backend="onnxruntime", device="cpu")
+    return Wholebody(mode=POSE_MODE, backend="onnxruntime", device="cpu")
 
 
 # RTMW whole-body layout: body 0-16, feet 17-22, face 23-90,
 # left hand 91-111, right hand 112-132.
-# Upper-body-only connections. Hip, leg, knee, ankle and foot lines
-# are intentionally excluded from the animation.
+# Upper-body connections: shoulders, arms, torso sides, and hip line.
+# Leg, knee, ankle, and foot connections remain excluded.
 BODY_CONNECTIONS = [
     (5, 6),                 # Shoulder line
     (5, 7), (7, 9),         # Left shoulder -> elbow -> wrist
     (6, 8), (8, 10),        # Right shoulder -> elbow -> wrist
+    (5, 11), (6, 12),       # Shoulder -> hip / torso sides
+    (11, 12),               # Hip line
 ]
 HAND_CONNECTIONS = [
     (0, 1), (1, 2), (2, 3), (3, 4),
@@ -118,23 +268,97 @@ HAND_CONNECTIONS = [
 
 
 def stabilize_keypoints(keypoints, scores):
-    """Keep shoulder midpoint and shoulder width consistent on screen."""
-    points = keypoints[0].astype(np.float32).copy()
-    conf = scores[0]
+    """
+    Normalize the pose to a fixed shoulder anchor while preserving source joint
+    geometry. Only apply one shared uniform fit to both arm chains when needed;
+    never independently clamp elbows, wrists, or fingers into artificial poses.
+    """
+    if keypoints is None or scores is None or len(keypoints) == 0:
+        return None
+
+    points = np.asarray(keypoints[0], dtype=np.float32).copy()
+    conf = np.asarray(scores[0], dtype=np.float32).copy()
+    if points.ndim != 2 or points.shape[0] < 133 or conf.shape[0] < 133:
+        return None
     if conf[5] < BODY_THRESHOLD or conf[6] < BODY_THRESHOLD:
         return None
-
-    shoulder_mid = (points[5] + points[6]) / 2.0
-    shoulder_width = float(np.linalg.norm(points[5] - points[6]))
-    if not np.isfinite(shoulder_width) or shoulder_width < 10:
+    if not np.isfinite(points[[5, 6]]).all():
         return None
 
-    # Normalize every frame to a fixed shoulder width and anchor.
-    scale = float(np.clip(TARGET_SHOULDER_WIDTH / shoulder_width, 0.35, 3.0))
-    points = (points - shoulder_mid) * scale
-    points[:, 0] += ANCHOR_X
+    shoulder_vec = points[6] - points[5]
+    shoulder_width = float(np.linalg.norm(shoulder_vec))
+    if not np.isfinite(shoulder_width) or shoulder_width < 10.0:
+        return None
+
+    # Rotate the complete pose so the shoulders stay level.
+    # Fold the vector so x >= 0: levelling must remove tilt only. Without this,
+    # an unmirrored front-facing signer (left shoulder on image right) gives
+    # angle ~180 deg and the whole pose is flipped upside down.
+    level_vec = shoulder_vec if shoulder_vec[0] >= 0 else -shoulder_vec
+    angle = float(np.arctan2(level_vec[1], level_vec[0]))
+    c, sn = np.cos(-angle), np.sin(-angle)
+    rotation = np.array([[c, -sn], [sn, c]], dtype=np.float32)
+    shoulder_mid = (points[5] + points[6]) / 2.0
+    base_scale = min(TARGET_SHOULDER_WIDTH / shoulder_width, MAX_POSE_UPSCALE)
+    points = ((points - shoulder_mid) @ rotation.T) * base_scale
+    points[:, 0] += WIDTH / 2.0
     points[:, 1] += ANCHOR_Y
-    return points
+
+    left_anchor = np.array([WIDTH / 2.0 - TARGET_SHOULDER_WIDTH / 2.0, ANCHOR_Y], dtype=np.float32)
+    right_anchor = np.array([WIDTH / 2.0 + TARGET_SHOULDER_WIDTH / 2.0, ANCHOR_Y], dtype=np.float32)
+
+    # Anchor each arm chain on the side of the image where its shoulder really is,
+    # so the output shows what the video shows (mirrored or not).
+    if points[5, 0] > points[6, 0]:
+        anchor5, anchor6 = right_anchor, left_anchor
+    else:
+        anchor5, anchor6 = left_anchor, right_anchor
+
+    # Both arms share one fit factor. The source hand/elbow angles are preserved.
+    arm_ids = (
+        [7, 9] + list(range(91, 112)) +
+        [8, 10] + list(range(112, 133))
+    )
+    valid_ids = [i for i in arm_ids if conf[i] >= 0.10 and np.isfinite(points[i]).all()]
+    fit_scale = 1.0
+    if valid_ids:
+        source_shoulders = {5: points[5].copy(), 6: points[6].copy()}
+        # Calculate a single conservative scale around the relevant shoulder.
+        for shoulder_idx, anchor, ids in (
+            (5, anchor5, [7, 9] + list(range(91, 112))),
+            (6, anchor6, [8, 10] + list(range(112, 133))),
+        ):
+            origin = source_shoulders[shoulder_idx]
+            for idx in ids:
+                if conf[idx] < 0.10 or not np.isfinite(points[idx]).all():
+                    continue
+                delta = points[idx] - origin
+                x, y = float(anchor[0] + delta[0]), float(anchor[1] + delta[1])
+                # Keep the pose on the canvas, including a small margin for hand tips.
+                for value, d, lo, hi in (
+                    (x, float(delta[0]), 28.0, WIDTH - 28.0),
+                    (y, float(delta[1]), 12.0, HEIGHT - 80.0),
+                ):
+                    if value < lo and d < 0:
+                        fit_scale = min(fit_scale, (float(anchor[0] if lo == 28.0 else anchor[1]) - lo) / max(-d, 1e-6))
+                    elif value > hi and d > 0:
+                        origin_axis = float(anchor[0] if hi == WIDTH - 28.0 else anchor[1])
+                        fit_scale = min(fit_scale, (hi - origin_axis) / max(d, 1e-6))
+
+    fit_scale = float(np.clip(fit_scale, 0.45, 1.0))
+    for shoulder_idx, anchor, ids in (
+        (5, anchor5, [7, 9] + list(range(91, 112))),
+        (6, anchor6, [8, 10] + list(range(112, 133))),
+    ):
+        origin = points[shoulder_idx].copy()
+        points[ids] = anchor + (points[ids] - origin) * fit_scale
+
+    points[5], points[6] = anchor5, anchor6
+    # Fixed torso/hip geometry is rendered separately; retain facial/hand scores.
+    finite = np.isfinite(points).all(axis=1)
+    conf[~finite] = 0.0
+    points[~finite] = np.array([WIDTH / 2.0, ANCHOR_Y], dtype=np.float32)
+    return points, conf
 
 
 def draw_valid_line(canvas, points, scores, a, b, color, max_length,
@@ -160,154 +384,604 @@ def draw_valid_line(canvas, points, scores, a, b, color, max_length,
 
 
 def draw_skeleton(canvas, points, scores):
-    """Draw body, head outline, hands, and wrist bridges."""
-    for a, b in BODY_CONNECTIONS:
-        draw_valid_line(canvas, points, scores, a, b,
-                        (255, 190, 60), BODY_MAX_LINE_LENGTH)
+    """Render a fixed upper-body frame with guarded arm and hand connections."""
+    points = points.copy()
+    scores = scores.copy()
 
-    # Draw only visible upper-body joints. No hips, legs, knees,
-    # ankles or feet are rendered.
-    connected_body = set()
-    for a, b in BODY_CONNECTIONS:
-        distance = float(np.linalg.norm(points[a] - points[b]))
-        if (scores[a] >= BODY_THRESHOLD and scores[b] >= BODY_THRESHOLD
-                and 1 <= distance <= BODY_MAX_LINE_LENGTH):
-            connected_body.update((a, b))
-    for i in connected_body:
-        x, y = np.round(points[i]).astype(int)
-        if 0 <= x < WIDTH and 0 <= y < HEIGHT:
-            cv2.circle(canvas, (x, y), 3, (255, 190, 60), -1, cv2.LINE_AA)
+    # Static torso anchors: head/neck, shoulders and hip line do not drift.
+    half_sw = TARGET_SHOULDER_WIDTH / 2.0
+    hip_y = SHOULDER_Y + TORSO_HEIGHT_RATIO * TARGET_SHOULDER_WIDTH
+    half_hip = HIP_WIDTH_RATIO * half_sw
+    left_shoulder = np.array([WIDTH / 2.0 - half_sw, SHOULDER_Y], dtype=np.float32)
+    right_shoulder = np.array([WIDTH / 2.0 + half_sw, SHOULDER_Y], dtype=np.float32)
+    left_hip = np.array([WIDTH / 2.0 - half_hip, hip_y], dtype=np.float32)
+    right_hip = np.array([WIDTH / 2.0 + half_hip, hip_y], dtype=np.float32)
+    # Arms keep the shoulder anchors written by stabilize_keypoints (points[5]/[6]),
+    # which may be on either side of the image. Only the hips are fixed here.
+    if not (np.isfinite(points[5]).all() and np.isfinite(points[6]).all()):
+        points[5], points[6] = left_shoulder, right_shoulder
+    points[11], points[12] = left_hip, right_hip
 
-    # Head: outline only, no facial dots.
-    face_points = points[23:91]
-    face_scores = scores[23:91]
-    valid_face = face_points[face_scores >= BODY_THRESHOLD]
-    if len(valid_face) >= 8:
-        x1, y1 = np.min(valid_face, axis=0).astype(int)
-        x2, y2 = np.max(valid_face, axis=0).astype(int)
-        cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
-        ax, ay = max(8, (x2 - x1) // 2), max(12, (y2 - y1) // 2)
-        cv2.ellipse(canvas, (cx, cy), (ax, ay), 0, 0, 360,
-                    (235, 235, 235), 2, cv2.LINE_AA)
+    torso_color = (235, 190, 90)
+    # Draw the torso as a clean, fixed outline rather than using noisy pose joints.
+    torso_pts = {5: left_shoulder, 6: right_shoulder, 11: left_hip, 12: right_hip}
+    for a, b in ((5, 6), (5, 11), (6, 12), (11, 12)):
+        p1, p2 = tuple(np.round(torso_pts[a]).astype(int)), tuple(np.round(torso_pts[b]).astype(int))
+        cv2.line(canvas, p1, p2, torso_color, 2, cv2.LINE_AA)
 
-        # Restore the missing neck line.
-        if scores[5] >= BODY_THRESHOLD and scores[6] >= BODY_THRESHOLD:
-            shoulder_mid = ((points[5] + points[6]) / 2).astype(int)
-            neck_start = (cx, cy + ay - 2)
-            if np.linalg.norm(np.array(neck_start) - shoulder_mid) < 150:
-                cv2.line(canvas, neck_start, tuple(shoulder_mid),
-                         (220, 220, 220), 2, cv2.LINE_AA)
+    # Arms use confidence and segment-length checks; this rejects common RTMPose
+    # outliers that used to create long lines through the torso.
+    for a, b in ((5, 7), (7, 9), (6, 8), (8, 10)):
+        if scores[a] < BODY_THRESHOLD or scores[b] < BODY_THRESHOLD:
+            continue
+        pa, pb = points[a], points[b]
+        length = float(np.linalg.norm(pb - pa))
+        if not np.isfinite(length) or length < 3.0 or length > BODY_MAX_LINE_LENGTH:
+            continue
+        cv2.line(canvas, tuple(np.round(pa).astype(int)), tuple(np.round(pb).astype(int)), ARM_COLOR, 3, cv2.LINE_AA)
 
-    # Finger connections use a slightly lower threshold than the torso.
-    for start, body_wrist, color in (
-        (91, 9, (80, 230, 120)),
-        (112, 10, (80, 150, 255)),
-    ):
+    # Keep the simple head circle and neck unchanged, as requested.
+    shoulder_mid = (left_shoulder + right_shoulder) / 2.0
+    shoulder_width = float(np.linalg.norm(left_shoulder - right_shoulder))
+    radius = int(np.clip(shoulder_width * HEAD_RADIUS_RATIO, 30, 54))
+    neck_len = float(np.clip(shoulder_width * 0.07, 8, 16))
+    cx = int(np.clip(shoulder_mid[0], radius + 3, WIDTH - radius - 3))
+    cy = int(np.clip(shoulder_mid[1] - neck_len - radius, radius + 3, HEIGHT - 100 - radius))
+    cv2.circle(canvas, (cx, cy), radius, (235, 235, 235), 2, cv2.LINE_AA)
+    cv2.line(canvas, (cx, cy + radius), tuple(np.round(shoulder_mid).astype(int)), (235, 235, 235), 2, cv2.LINE_AA)
+
+    # Hand topology contains exactly the 20 standard palm/finger bones per hand.
+    # Adaptive limits scale with the rendered hand; confidence gates suppress noise.
+    for start, body_wrist, color in ((91, 9, (80, 220, 125)), (112, 10, (80, 155, 255))):
         hp = points[start:start + 21]
         hs = scores[start:start + 21]
-        connected = set()
-
+        if len(hp) != 21:
+            continue
+        # Gate: too few confident points, or an implausible size (collapsed blob or
+        # scattered noise) -> draw only the wrist dot instead of stray finger bones.
+        confident = (hs >= HAND_THRESHOLD) & np.isfinite(hp).all(axis=1)
+        hand_ok = int(confident.sum()) >= HAND_MIN_CONFIDENT_POINTS
+        if hand_ok:
+            cp = hp[confident]
+            span = float(np.hypot(np.ptp(cp[:, 0]), np.ptp(cp[:, 1])))
+            hand_ok = HAND_MIN_SPAN <= span <= HAND_MAX_SPAN
+        if not hand_ok:
+            if scores[body_wrist] >= BODY_THRESHOLD and np.isfinite(points[body_wrist]).all():
+                cv2.circle(canvas, tuple(np.round(points[body_wrist]).astype(int)), 5, color, -1, cv2.LINE_AA)
+            continue
+        # Hand size reference = median wrist->finger-base distance. The old reference
+        # (palm width, points 5-17) collapses when the palm is edge-on, which made the
+        # limits too small and dropped real palm bones, leaving fingers floating.
+        base_lengths = [
+            float(np.linalg.norm(hp[b] - hp[0])) for b in (5, 9, 13, 17)
+            if confident[b] and confident[0]
+        ]
+        if len(base_lengths) >= 2:
+            hand_ref = float(np.median(base_lengths))
+        else:
+            palm_width = float(np.linalg.norm(hp[5] - hp[17])) if confident[5] and confident[17] else 0.0
+            hand_ref = max(palm_width * 1.8, 40.0)
+        finger_limit = float(np.clip(hand_ref * 0.9, 30.0, 80.0))   # finger segments are short
+        palm_limit = float(np.clip(hand_ref * 1.7, 42.0, 130.0))    # outlier guard only
+        thickness = FINGER_THICKNESS_SMALL if hand_ref < SMALL_HAND_REF else FINGER_THICKNESS
         for a, b in HAND_CONNECTIONS:
             if hs[a] < HAND_THRESHOLD or hs[b] < HAND_THRESHOLD:
                 continue
-            if draw_valid_line(canvas, hp, hs, a, b, color,
-                               HAND_MAX_LINE_LENGTH, HAND_THRESHOLD):
-                connected.update((a, b))
+            distance = float(np.linalg.norm(hp[a] - hp[b]))
+            max_len = palm_limit if a == 0 else finger_limit
+            if not np.isfinite(distance) or distance < 1.5 or distance > max_len:
+                continue
+            p1, p2 = tuple(np.round(hp[a]).astype(int)), tuple(np.round(hp[b]).astype(int))
+            if all(-10 <= v[0] < WIDTH + 10 and -10 <= v[1] < HEIGHT + 10 for v in (p1, p2)):
+                cv2.line(canvas, p1, p2, color, thickness, cv2.LINE_AA)
 
-        # Join the hand root to the corresponding wrist when plausible.
+        # Connect wrist to palm root only when close enough to be anatomically plausible.
         if hs[0] >= HAND_THRESHOLD and scores[body_wrist] >= BODY_THRESHOLD:
-            bridge_len = float(np.linalg.norm(hp[0] - points[body_wrist]))
-            if 3 <= bridge_len <= WRIST_BRIDGE_MAX_LENGTH:
-                p1 = tuple(np.round(points[body_wrist]).astype(int))
-                p2 = tuple(np.round(hp[0]).astype(int))
-                cv2.line(canvas, p1, p2, color, 2, cv2.LINE_AA)
-
-        for i in connected:
-            x, y = np.round(hp[i]).astype(int)
-            if 0 <= x < WIDTH and 0 <= y < HEIGHT:
-                cv2.circle(canvas, (x, y), 2, color, -1, cv2.LINE_AA)
-
+            wrist, root = points[body_wrist], hp[0]
+            bridge_len = float(np.linalg.norm(root - wrist))
+            if 3.0 <= bridge_len <= WRIST_BRIDGE_MAX_LENGTH:
+                cv2.line(canvas, tuple(np.round(wrist).astype(int)), tuple(np.round(root).astype(int)), color, thickness, cv2.LINE_AA)
     return canvas
 
 
+
+def _mean_hand_motion(prev_points, curr_points, prev_scores, curr_scores):
+    """Return mean movement for visible wrists/palms; None if too few points are valid."""
+    # Body wrist indices 9 and 10, plus each hand's root/palm region.
+    pairs = [(9, 9), (10, 10)]
+    hand_indices = list(range(91, 112)) + list(range(112, 133))
+    valid_displacements = []
+
+    for idx in (9, 10):
+        if prev_scores[idx] >= HAND_THRESHOLD and curr_scores[idx] >= HAND_THRESHOLD:
+            valid_displacements.append(float(np.linalg.norm(curr_points[idx] - prev_points[idx])))
+
+    for base in (91, 112):
+        # Use palm/root and proximal finger joints; fingertip jitter alone shouldn't
+        # define the entire sign boundary.
+        for local_idx in (0, 1, 2, 5, 9, 13, 17):
+            idx = base + local_idx
+            if prev_scores[idx] >= HAND_THRESHOLD and curr_scores[idx] >= HAND_THRESHOLD:
+                valid_displacements.append(
+                    float(np.linalg.norm(curr_points[idx] - prev_points[idx]))
+                )
+
+    if len(valid_displacements) < 3:
+        return None
+    return float(np.mean(valid_displacements))
+
+
+def _trim_sustained_rest(rest_flags, min_run=6, hold_frames=2):
+    """Return start/end bounds after removing sustained hands-down rest runs at clip edges."""
+    n = len(rest_flags)
+    if n == 0:
+        return 0, 0
+
+    start, end = 0, n
+
+    # Skip a sustained resting lead-in but retain a couple of transition frames.
+    run = 0
+    while start < n and rest_flags[start]:
+        run += 1
+        start += 1
+    if run >= min_run:
+        start = max(0, start - hold_frames)
+    else:
+        start = 0
+
+    # Remove a sustained resting tail; keep a short finish only.
+    run = 0
+    idx = n - 1
+    while idx >= start and rest_flags[idx]:
+        run += 1
+        idx -= 1
+    if run >= min_run:
+        end = min(n, idx + 1 + hold_frames)
+
+    return start, max(start, end)
+
+
+def find_action_bounds(motion_values, total_frames, rest_flags=None):
+    """Trim only sustained hands-down lead-in/tail; keep active gesture frames."""
+    if not ACTION_BOUNDARY_ENABLED or total_frames <= ACTION_MIN_CLIP_FRAMES:
+        return 0, total_frames
+
+    # First use sustained resting poses, which are more reliable than noisy
+    # frame-to-frame hand motion for identifying a neutral start/end.
+    if rest_flags and len(rest_flags) == total_frames:
+        rest_start, rest_end = _trim_sustained_rest(rest_flags, min_run=6, hold_frames=2)
+    else:
+        rest_start, rest_end = 0, total_frames
+
+    active = [
+        i for i, value in enumerate(motion_values)
+        if value is not None and value >= ACTION_MOTION_THRESHOLD
+    ]
+    if len(active) < ACTION_MIN_ACTIVE_FRAMES:
+        start_frame, end_frame = rest_start, rest_end
+    else:
+        first_active, last_active = active[0], active[-1]
+        motion_start = max(0, first_active - ACTION_END_HOLD_FRAMES)
+        motion_end = min(total_frames, last_active + 1 + ACTION_END_HOLD_FRAMES)
+        start_frame = max(rest_start, motion_start)
+        end_frame = min(rest_end, motion_end)
+
+    if end_frame - start_frame < ACTION_MIN_CLIP_FRAMES:
+        # Preserve a short/static sign rather than deleting it entirely.
+        return 0, total_frames
+    return start_frame, end_frame
+
+
+def scan_clip_motion(path, model, status, label):
+    """Estimate motion and detect only a sustained hands-down resting tail."""
+    cap = cv2.VideoCapture(str(path))
+    if not cap.isOpened():
+        raise RuntimeError(f"Could not open video for {label}: {path}")
+
+    motion_values, rest_flags = [], []
+    total_frames = 0
+    prev_points = prev_scores = None
+    try:
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            frame = resize_keep_aspect(frame)
+            keypoints, scores = model(frame)
+            if keypoints is None or scores is None or len(keypoints) == 0:
+                motion_values.append(None)
+                rest_flags.append(False)
+                prev_points = prev_scores = None
+            else:
+                points = keypoints[0].astype(np.float32)
+                conf = scores[0]
+                if prev_points is None:
+                    motion_values.append(None)
+                else:
+                    motion_values.append(_mean_hand_motion(prev_points, points, prev_scores, conf))
+                # Rest = no raised hand. Judged on the highest confident wrist, relative
+                # to the shoulders, so one-handed signs (passive arm hanging) still count.
+                if conf[5] >= BODY_THRESHOLD and conf[6] >= BODY_THRESHOLD:
+                    shoulder_mid = (points[5] + points[6]) / 2.0
+                    sw = max(1.0, float(np.linalg.norm(points[5] - points[6])))
+                    heights = [
+                        float((points[w, 1] - shoulder_mid[1]) / sw)
+                        for w in (9, 10) if conf[w] >= BODY_THRESHOLD
+                    ]
+                    rest_flags.append(bool(heights) and min(heights) >= REST_WRIST_SHOULDER_WIDTHS)
+                else:
+                    rest_flags.append(False)
+                prev_points, prev_scores = points, conf
+            total_frames += 1
+    finally:
+        cap.release()
+
+    start_frame, end_frame = find_action_bounds(motion_values, total_frames, rest_flags)
+    return total_frames, start_frame, end_frame, rest_flags
+
+
+
+def _fill_short_hand_gaps(pose_frames, max_gap=HAND_GAP_FILL_MAX_FRAMES):
+    """Bridge brief per-point hand dropouts (<= max_gap frames) between two confident
+    detections of the same point. Longer outages are left untouched, so no finger
+    movement is invented where the model saw nothing for a sustained period."""
+    n = len(pose_frames)
+    if n < 3:
+        return pose_frames
+    points = [f[0].copy() for f in pose_frames]
+    scores = [f[1].copy() for f in pose_frames]
+    for idx in range(91, 133):
+        i = 0
+        while i < n:
+            if scores[i][idx] >= HAND_THRESHOLD:
+                i += 1
+                continue
+            j = i
+            while j < n and scores[j][idx] < HAND_THRESHOLD:
+                j += 1
+            same_gloss = i > 0 and j < n and pose_frames[i - 1][2] == pose_frames[j][2]
+            no_transition = all(not pose_frames[k][3] for k in range(max(0, i - 1), min(n, j + 1)))
+            if same_gloss and no_transition and (j - i) <= max_gap:
+                a, b = points[i - 1][idx], points[j][idx]
+                if np.isfinite(a).all() and np.isfinite(b).all() and float(np.linalg.norm(b - a)) <= 80.0:
+                    fill_score = min(float(scores[i - 1][idx]), float(scores[j][idx]))
+                    for k in range(i, j):
+                        t = (k - i + 1) / (j - i + 1)
+                        points[k][idx] = (1.0 - t) * a + t * b
+                        scores[k][idx] = fill_score
+            i = j
+    return [(points[k], scores[k], pose_frames[k][2], pose_frames[k][3]) for k in range(n)]
+
+
+def _smooth_pose_sequence(pose_frames, alpha=0.78):
+    """Light confidence-aware smoothing within a gloss, preserving fast movement."""
+    if not pose_frames:
+        return pose_frames
+    output = []
+    previous_points = previous_scores = previous_gloss = None
+    indices = list(range(7, 11)) + list(range(91, 133))
+    for points, scores, gloss, is_transition in pose_frames:
+        points = points.copy()
+        if gloss != previous_gloss or is_transition:
+            previous_points = previous_scores = None
+        if previous_points is not None:
+            for idx in indices:
+                if scores[idx] >= HAND_THRESHOLD and previous_scores[idx] >= HAND_THRESHOLD:
+                    distance = float(np.linalg.norm(points[idx] - previous_points[idx]))
+                    # Smooth normal jitter only; do not drag rapid sign actions behind.
+                    if np.isfinite(distance) and distance <= 65.0:
+                        points[idx] = alpha * points[idx] + (1.0 - alpha) * previous_points[idx]
+        output.append((points, scores, gloss, is_transition))
+        previous_points, previous_scores, previous_gloss = points.copy(), scores.copy(), gloss
+    return output
+
+
+def _trim_rest_edges(frames, rest_flags, start_index, end_index, min_rest=3, hold=1):
+    """Trim only sustained hands-down runs at clip edges; preserve sign motion."""
+    start, end = start_index, end_index
+
+    run = 0
+    while start + run < end and start + run < len(rest_flags) and rest_flags[start + run]:
+        run += 1
+    if run >= min_rest:
+        start = min(end, start + run - hold)
+
+    run = 0
+    idx = end - 1
+    while idx >= start and idx < len(rest_flags) and rest_flags[idx]:
+        run += 1
+        idx -= 1
+    if run >= min_rest:
+        end = max(start, idx + 1 + hold)
+
+    # Never allow a trimming heuristic to erase a whole clip.
+    if end - start < ACTION_MIN_CLIP_FRAMES:
+        return start_index, end_index
+    return start, end
+
+
+def _interpolate_pose_frames(left, right, count=2):
+    """Bridge only compatible clip boundaries; never invent a large gesture."""
+    if left is None or right is None or count <= 0:
+        return []
+    left_points, left_scores, left_gloss = left
+    right_points, right_scores, right_gloss = right
+    if left_points.shape != right_points.shape:
+        return []
+
+    motion_ids = [7, 8, 9, 10, 91, 96, 100, 104, 108, 112, 117, 121, 125, 129]
+    valid = [i for i in motion_ids
+             if left_scores[i] >= HAND_THRESHOLD and right_scores[i] >= HAND_THRESHOLD]
+    if len(valid) < 4:
+        return []
+    distances = np.linalg.norm(left_points[valid] - right_points[valid], axis=1)
+    if not np.isfinite(distances).all() or float(np.median(distances)) > 55.0:
+        return []
+
+    bridge = []
+    blend_ids = list(range(7, 11)) + list(range(91, 133))
+    for j in range(1, count + 1):
+        t = j / (count + 1)
+        alpha = t * t * (3.0 - 2.0 * t)
+        points = left_points.copy()
+        points[blend_ids] = (1.0 - alpha) * left_points[blend_ids] + alpha * right_points[blend_ids]
+        scores = np.minimum(left_scores, right_scores).astype(np.float32)
+        gloss = left_gloss if alpha < 0.5 else right_gloss
+        bridge.append((points.astype(np.float32), scores, gloss, True))
+    return bridge
+
+
+
+def _continuous_bridge(left, right, count=None):
+    """Smooth, unconditional blend from the last pose of one sign to the first pose
+    of the next. Arms and hands travel directly (no rest pose in between). Hand
+    points are blended relative to the wrist so fingers follow the moving arm."""
+    if left is None or right is None or (count is not None and count <= 0):
+        return []
+    lp, ls, lg = left
+    rp, rs, rg = right
+    if lp.shape != rp.shape:
+        return []
+    if count is None:
+        # Length follows how far the arms must travel: nearly identical poses get a
+        # short join instead of a frozen pause; big moves get a longer glide.
+        travel = float(np.max(np.linalg.norm(lp[[7, 8, 9, 10]] - rp[[7, 8, 9, 10]], axis=1)))
+        count = int(np.clip(round(travel / TRANSITION_PX_PER_FRAME), TRANSITION_MIN_FRAMES, TRANSITION_FRAMES))
+    bridge = []
+    for j in range(1, count + 1):
+        t = j / (count + 1)
+        alpha = 0.5 * t + 0.5 * (t * t * (3.0 - 2.0 * t))   # keeps some velocity at the joins
+        points = lp.copy()
+        scores = np.minimum(ls, rs).astype(np.float32)
+        for ids in ([7, 8, 9, 10],):
+            points[ids] = (1.0 - alpha) * lp[ids] + alpha * rp[ids]
+        for hand_start, wrist in ((91, 9), (112, 10)):
+            ids = list(range(hand_start, hand_start + 21))
+            l_ok = ls[ids] >= HAND_THRESHOLD
+            r_ok = rs[ids] >= HAND_THRESHOLD
+            rel_l = lp[ids] - lp[wrist]
+            rel_r = rp[ids] - rp[wrist]
+            rel_blend = (1.0 - alpha) * rel_l + alpha * rel_r
+            rel = np.where((l_ok & r_ok)[:, None], rel_blend,
+                           np.where(l_ok[:, None], rel_l, np.where(r_ok[:, None], rel_r, rel_blend)))
+            points[ids] = points[wrist] + rel
+            scores[ids] = np.where(l_ok & r_ok, np.minimum(ls[ids], rs[ids]),
+                                   np.where(l_ok, ls[ids], np.where(r_ok, rs[ids], np.minimum(ls[ids], rs[ids]))))
+        bridge.append((points.astype(np.float32), scores.astype(np.float32), lg if alpha < 0.5 else rg, True))
+    return bridge
+
+
+def _ready_arm(shoulder, out):
+    """Fixed raised 'ready' arm for one side: elbow bent, forearm up in front of the
+    chest (foreshortened in this frontal view), relaxed hand. Returns elbow, wrist,
+    and 21 hand points. `out` is +1 if this arm is on the screen-right, else -1."""
+    sw = TARGET_SHOULDER_WIDTH
+    elbow = shoulder + np.array([out * 0.13 * sw, 0.72 * sw], dtype=np.float32)
+    wrist = shoulder + np.array([-out * 0.10 * sw, 0.50 * sw], dtype=np.float32)
+    up = np.array([-out * 0.30, -1.0], dtype=np.float32)
+    up /= np.linalg.norm(up)
+    side = np.array([-up[1], up[0]], dtype=np.float32)
+    hand = np.zeros((21, 2), dtype=np.float32)
+    hand[0] = wrist
+    hand[1:5] = [wrist + up * l * sw + side * (-0.06 * sw) for l in (0.05, 0.09, 0.12, 0.15)]   # thumb
+    bases = {5: -0.045, 9: -0.015, 13: 0.015, 17: 0.045}
+    lengths = {5: (0.17, 0.25, 0.30, 0.34), 9: (0.18, 0.27, 0.32, 0.36),
+               13: (0.17, 0.25, 0.30, 0.33), 17: (0.15, 0.22, 0.26, 0.29)}
+    for base, off in bases.items():
+        for k, l in enumerate(lengths[base]):
+            hand[base + k] = wrist + up * l * sw * 0.8 + side * off * sw
+    return elbow.astype(np.float32), wrist.astype(np.float32), hand
+
+
+def _apply_passive_ready_pose(sequence):
+    """Replace a hanging arm by the raised ready pose, eased in and out over a few
+    frames. Applied last, so the MP4 and the JSON show the same poses."""
+    n = len(sequence)
+    if n == 0:
+        return sequence
+    sw = TARGET_SHOULDER_WIDTH
+    kernel = np.ones(READY_BLEND_WINDOW, dtype=np.float32) / READY_BLEND_WINDOW
+    weights = {}
+    for shoulder, elbow, wrist, hand0 in ((5, 7, 9, 91), (6, 8, 10, 112)):
+        raw = np.array([
+            1.0 if (seq[1][wrist] < BODY_THRESHOLD
+                    or (seq[0][wrist][1] - SHOULDER_Y) / sw >= PASSIVE_HANG_SW) else 0.0
+            for seq in sequence
+        ], dtype=np.float32)
+        pad = READY_BLEND_WINDOW // 2
+        smooth = np.convolve(np.pad(raw, pad, mode="edge"), kernel, mode="valid")
+        weights[shoulder] = smooth * smooth * (3.0 - 2.0 * smooth)       # ease
+    output = []
+    for i, (points, scores, gloss, is_transition) in enumerate(sequence):
+        points, scores = points.copy(), scores.copy()
+        for shoulder, elbow, wrist, hand0 in ((5, 7, 9, 91), (6, 8, 10, 112)):
+            w = float(weights[shoulder][i])
+            if w <= 0.001:
+                continue
+            out = 1.0 if points[shoulder][0] > WIDTH / 2.0 else -1.0
+            r_elbow, r_wrist, r_hand = _ready_arm(points[shoulder], out)
+            src_wrist = points[wrist].copy()
+            rel_src = points[hand0:hand0 + 21] - src_wrist
+            points[elbow] = (1.0 - w) * points[elbow] + w * r_elbow
+            points[wrist] = (1.0 - w) * src_wrist + w * r_wrist
+            points[hand0:hand0 + 21] = points[wrist] + (1.0 - w) * rel_src + w * (r_hand - r_wrist)
+            if w >= 0.35:
+                scores[[elbow, wrist]] = np.maximum(scores[[elbow, wrist]], 0.9)
+                scores[hand0:hand0 + 21] = np.maximum(scores[hand0:hand0 + 21], 0.9)
+        output.append((points, scores, gloss, is_transition))
+    return output
+
+
 def process_gloss_sequence(gloss_items, clip_paths, progress_bar, status):
+    """
+    Render all source clips, trim sustained hands-down lead-in/tail, and add
+    short pose-space transitions between clips. This avoids a visible reset
+    between words when the source clips contain neutral resting frames.
+    """
     model = load_pose_model()
     if OUTPUT_VIDEO.exists():
         OUTPUT_VIDEO.unlink()
 
-    writer = None
     records = []
-    frames_written = 0
+    rendered_clips = []
     total_clips = len(gloss_items)
+    output_fps = 20.0
 
-    try:
-        for clip_index, gloss in enumerate(gloss_items):
-            path = clip_paths[gloss]
-            cap = cv2.VideoCapture(str(path))
-            if not cap.isOpened():
-                raise RuntimeError(f"Could not open video for {gloss}: {path}")
+    for clip_index, gloss in enumerate(gloss_items):
+        path = clip_paths[gloss]
+        total_source_frames, action_start_frame, action_end_frame, rest_flags = scan_clip_motion(
+            path, model, status, gloss
+        )
+        cap = cv2.VideoCapture(str(path))
+        if not cap.isOpened():
+            raise RuntimeError(f"Could not open video for {gloss}: {path}")
 
-            source_fps = cap.get(cv2.CAP_PROP_FPS)
-            if not source_fps or source_fps <= 0:
-                source_fps = 25.0
+        source_fps = cap.get(cv2.CAP_PROP_FPS)
+        if not source_fps or source_fps <= 0:
+            source_fps = 25.0
+        if clip_index == 0:
             output_fps = max(5.0, source_fps * PLAYBACK_SPEED)
 
-            if writer is None:
-                writer = cv2.VideoWriter(
-                    str(OUTPUT_VIDEO),
-                    cv2.VideoWriter_fourcc(*"mp4v"),
-                    output_fps,
-                    (WIDTH, HEIGHT),
+        # Prefer rest-boundary trimming over raw motion thresholds. It avoids
+        # cutting static handshapes and preserves the actual sign itself.
+        start_frame, end_frame = _trim_rest_edges(
+            [], rest_flags, 0, total_source_frames,
+            min_rest=1 if CONTINUOUS_SIGNING else 3,
+            hold=0 if CONTINUOUS_SIGNING else 1,
+        )
+        cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
+        clip_pose_frames = []
+        clip_source_indices = []
+        frame_index = start_frame
+
+        status.write(
+            f"Extracting sign {clip_index + 1}/{total_clips}: **{gloss}** "
+            f"(frames {start_frame + 1}–{end_frame} of {total_source_frames})"
+        )
+
+        while frame_index < end_frame:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            frame = resize_keep_aspect(frame)
+            keypoints, scores = model(frame)
+
+            if keypoints is not None and scores is not None and len(keypoints):
+                stabilized = stabilize_keypoints(keypoints, scores)
+                if stabilized is not None:
+                    points, pose_scores = stabilized
+                    clip_pose_frames.append(
+                        (points.astype(np.float32), pose_scores.astype(np.float32), gloss, False)
+                    )
+                    clip_source_indices.append(frame_index)
+            frame_index += 1
+            progress_bar.progress(
+                min((clip_index + (frame_index - start_frame) / max(1, end_frame - start_frame)) / total_clips, 0.92)
+            )
+
+        cap.release()
+        if not clip_pose_frames:
+            raise RuntimeError(f"No valid body poses detected in source clip for {gloss}: {path}")
+
+        # Remove consecutive neutral/rest frames from the beginning/end of a clip.
+        # Do not remove interior pauses blindly: they may be part of a valid sign.
+        def is_rest_source(idx):
+            return 0 <= idx < len(rest_flags) and rest_flags[idx]
+
+        start_i, end_i = 0, len(clip_pose_frames)
+        run = 0
+        while start_i + run < end_i and is_rest_source(clip_source_indices[start_i + run]):
+            run += 1
+        if run >= (1 if CONTINUOUS_SIGNING else 4):
+            start_i = run if CONTINUOUS_SIGNING else max(0, run - 1)
+
+        run = 0
+        j = end_i - 1
+        while j >= start_i and is_rest_source(clip_source_indices[j]):
+            run += 1
+            j -= 1
+        if run >= (1 if CONTINUOUS_SIGNING else 4):
+            end_i = min(end_i, j + 1 + (0 if CONTINUOUS_SIGNING else 1))
+
+        if end_i - start_i >= ACTION_MIN_CLIP_FRAMES:
+            clip_pose_frames = clip_pose_frames[start_i:end_i]
+        clip_pose_frames = _fill_short_hand_gaps(clip_pose_frames)
+        clip_pose_frames = _smooth_pose_sequence(clip_pose_frames)
+        rendered_clips.append(clip_pose_frames)
+
+    # Build one continuous pose sequence. Keep all sign frames and insert a
+    # brief interpolation between the last active pose and next clip's first pose.
+    sequence = []
+    for clip_index, clip_frames in enumerate(rendered_clips):
+        if sequence and clip_frames:
+            left_points, left_scores, left_gloss, _ = sequence[-1]
+            right_points, right_scores, right_gloss, _ = clip_frames[0]
+            bridge_fn = _continuous_bridge if CONTINUOUS_SIGNING else _interpolate_pose_frames
+            sequence.extend(
+                bridge_fn(
+                    (left_points, left_scores, left_gloss),
+                    (right_points, right_scores, right_gloss),
+                    count=None if CONTINUOUS_SIGNING else 2,
                 )
-                if not writer.isOpened():
-                    cap.release()
-                    raise RuntimeError("Could not create MP4. Check OpenCV codec support.")
+            )
+        sequence.extend(clip_frames)
 
-            status.write(f"Processing sign {clip_index + 1}/{total_clips}: **{gloss}**")
-            clip_frames = 0
+    # No synthetic lead-in: the animation starts with the first real source pose.
+    if PASSIVE_HAND_READY_POSE:
+        sequence = _apply_passive_ready_pose(sequence)
 
-            while True:
-                ok, frame = cap.read()
-                if not ok:
-                    break
+    writer = cv2.VideoWriter(
+        str(OUTPUT_VIDEO),
+        cv2.VideoWriter_fourcc(*"mp4v"),
+        output_fps,
+        (WIDTH, HEIGHT),
+    )
+    if not writer.isOpened():
+        raise RuntimeError("Could not create MP4. Check OpenCV codec support.")
 
-                frame = cv2.resize(frame, (WIDTH, HEIGHT))
-                keypoints, scores = model(frame)
+    try:
+        for i, (points, scores, gloss, is_transition) in enumerate(sequence):
+            canvas = np.zeros((HEIGHT, WIDTH, 3), dtype=np.uint8)
+            canvas = draw_skeleton(canvas, points, scores)
+            canvas = draw_caption(canvas, gloss)
+            writer.write(canvas)
 
-                canvas = np.zeros((HEIGHT, WIDTH, 3), dtype=np.uint8)
-                if keypoints is not None and scores is not None and len(keypoints):
-                    points = stabilize_keypoints(keypoints, scores)
-                    if points is not None:
-                        canvas = draw_skeleton(canvas, points, scores[0])
-
-                        records.append({
-                            "gloss": gloss,
-                            "source_video": str(path.relative_to(PROJECT_DIR)),
-                            "frame": clip_frames,
-                            "keypoints_stabilized": points.tolist(),
-                            "scores": scores[0].tolist(),
-                        })
-
-                writer.write(canvas)
-                clip_frames += 1
-                frames_written += 1
-                progress_bar.progress(
-                    min((clip_index + min(clip_frames / 500, 0.99)) / total_clips, 0.99)
-                )
-
-            cap.release()
-            if clip_frames == 0:
-                raise RuntimeError(f"No readable frames in {path}")
-
+            records.append({
+                "gloss": gloss,
+                "frame": i,
+                "transition_frame": bool(is_transition),
+                "keypoints_stabilized": points.tolist(),
+                "scores": scores.tolist(),
+            })
+            progress_bar.progress(0.92 + 0.08 * ((i + 1) / max(1, len(sequence))))
     finally:
-        if writer is not None:
-            writer.release()
+        writer.release()
 
     with OUTPUT_JSON.open("w", encoding="utf-8") as f:
         json.dump(records, f)
 
     progress_bar.progress(1.0)
-    return frames_written
+    return len(sequence)
 
 
 def make_speed_preview(source_path, speed):
@@ -364,7 +1038,7 @@ st.set_page_config(page_title="ISL Text-to-Skeleton", page_icon="🤟", layout="
 st.title("🤟 ISL Text-to-Skeleton Generator")
 st.write(
     "Enter a sentence, review its ISL gloss sequence, then generate a skeleton video "
-    "from the matching dictionary sign clips."
+    "from matching dictionary sign clips. The renderer keeps the torso and hip line fixed, omits legs, preserves source arm/hand geometry, lets you choose the source clip for each gloss, and joins the signs into one continuous performance, with no resting pose between signs. All sign movement comes from the selected source clips; only the short transitions between signs are interpolated."
 )
 st.info(
     "This is a prototype: the ten example sentences use predefined mappings. "
@@ -398,25 +1072,59 @@ if st.session_state.get("analysed", False):
 
     clip_paths = {}
     missing = []
-    for gloss in gloss_items:
-        path = find_video_for_gloss(gloss)
-        if path is None:
-            missing.append(gloss)
-        else:
-            clip_paths[gloss] = path
+    unique_glosses = list(dict.fromkeys(gloss_items))
+
+    # Let the user choose the correct source clip for each gloss. This is important:
+    # an automatic filename match can pick a different signer/sign variant and make
+    # the resulting skeleton look semantically wrong even when RTMPose is working.
+    with st.expander("Choose and verify the source video for each sign", expanded=True):
+        upload_dir = OUTPUT_DIR / "user_sources"
+        upload_dir.mkdir(parents=True, exist_ok=True)
+
+        for gloss in unique_glosses:
+            candidates = find_video_candidates_for_gloss(gloss)
+            selected_path = None
+
+            if candidates:
+                selection_key = f"source_video_{gloss}"
+                selected_path = st.selectbox(
+                    f"Existing source clip for {gloss}",
+                    options=candidates,
+                    index=0,
+                    format_func=lambda p: str(p.relative_to(PROJECT_DIR)),
+                    key=selection_key,
+                )
+                if len(candidates) > 1:
+                    st.caption(
+                        f"{len(candidates)} filename-matched clips found. Select the one whose actual gesture matches {gloss}."
+                    )
+
+            uploaded = st.file_uploader(
+                f"Or upload the correct source clip for {gloss}",
+                type=["mp4", "mov", "avi", "mkv"],
+                key=f"upload_source_{gloss}",
+                help="An uploaded clip overrides the existing selection for this gloss.",
+            )
+            if uploaded is not None:
+                safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", Path(uploaded.name).name)
+                upload_path = upload_dir / f"{gloss}_{safe_name}"
+                if not upload_path.exists() or upload_path.stat().st_size != len(uploaded.getvalue()):
+                    upload_path.write_bytes(uploaded.getvalue())
+                selected_path = upload_path
+
+            if selected_path is None:
+                missing.append(gloss)
+                st.error(f"No matching clip found for **{gloss}**. Select a dataset clip or upload one.")
+            else:
+                clip_paths[gloss] = selected_path
+                st.video(str(selected_path))
 
     missing_unique = list(dict.fromkeys(missing))
-    if clip_paths:
-        with st.expander("Matching videos found", expanded=True):
-            for gloss in dict.fromkeys(gloss_items):
-                if gloss in clip_paths:
-                    st.write(f"✅ **{gloss}** — `{clip_paths[gloss].relative_to(PROJECT_DIR)}`")
-
     if missing_unique:
         st.error("Missing video clips: " + ", ".join(missing_unique))
         st.caption(
-            "Add the missing videos under dataset/ and ensure each filename matches "
-            "the gloss, e.g. ME.mp4 or GREEN.mp4. Audio files are not accepted."
+            "No suitable local video was found. The matcher supports exact names, verified aliases, and descriptive filenames such as HOUSE_HOME.mp4. "
+            "Review candidate filenames or add the correct video to dataset/. Audio files are not accepted."
         )
 
     if st.button(
@@ -442,8 +1150,8 @@ if st.session_state.get("video_ready", False) and OUTPUT_VIDEO.exists():
 
     speed = st.select_slider(
         "Preview playback speed",
-        options=[0.5, 0.75, 0.8, 1.0, 1.25, 1.5, 2.0],
-        value=0.8,
+        options=[0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0],
+        value=1.0,
         format_func=lambda x: f"{x:g}×",
     )
 
