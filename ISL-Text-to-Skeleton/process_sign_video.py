@@ -15,6 +15,9 @@ OUTPUT_VIDEO = OUTPUT_DIR / "Accelerated_rtmpose_only.mp4"
 OUTPUT_JSON = OUTPUT_DIR / "Accelerated_keypoints.json"
 
 INFERENCE_WIDTH = 960
+OUTPUT_HEIGHT = 540
+TARGET_SHOULDER_WIDTH = 105.0
+ANCHOR_Y = 215.0
 PLAYBACK_SPEED = 0.8
 KEYPOINT_THRESHOLD = 0.25
 SMOOTHING_ALPHA = 0.65
@@ -33,8 +36,6 @@ BODY_CONNECTIONS = [
     (6, 8), (8, 10),        # Right shoulder-elbow-wrist
     (5, 11), (6, 12),       # Shoulders to hips
     (11, 12),               # Hip connection
-    (11, 13), (13, 15),     # Left hip-knee-ankle
-    (12, 14), (14, 16),     # Right hip-knee-ankle
 ]
 
 HAND_CONNECTIONS = [
@@ -50,6 +51,55 @@ LEFT_HAND_COLOR = (80, 230, 120)
 RIGHT_HAND_COLOR = (80, 150, 255)
 HEAD_COLOR = (235, 235, 235)
 NECK_COLOR = (220, 220, 220)
+
+
+
+
+def stabilize_pose(keypoints, scores):
+    """Normalize pose without magnifying or deforming the source arm/hand geometry."""
+    points = np.asarray(keypoints, dtype=np.float32).copy()
+    confidence = np.asarray(scores, dtype=np.float32).copy()
+    if points.ndim != 3 or points.shape[0] == 0 or points.shape[1] < 133:
+        return points, confidence
+
+    p = points[0]
+    s = confidence[0]
+    if s[5] < KEYPOINT_THRESHOLD or s[6] < KEYPOINT_THRESHOLD:
+        return points, confidence
+
+    shoulder_vec = p[6] - p[5]
+    shoulder_width = float(np.linalg.norm(shoulder_vec))
+    if not np.isfinite(shoulder_width) or shoulder_width < 10:
+        return points, confidence
+
+    angle = float(np.arctan2(shoulder_vec[1], shoulder_vec[0]))
+    c, sn = np.cos(-angle), np.sin(-angle)
+    rotation = np.array([[c, -sn], [sn, c]], dtype=np.float32)
+    midpoint = (p[5] + p[6]) / 2.0
+
+    # Never enlarge a source pose. Uniform scaling keeps the hand and arm shape.
+    scale = min(TARGET_SHOULDER_WIDTH / shoulder_width, 1.0)
+    p = ((p - midpoint) @ rotation.T) * scale
+    p[:, 0] += INFERENCE_WIDTH / 2.0
+    p[:, 1] += ANCHOR_Y + 10.0
+
+    # Align each entire arm/hand chain to the fixed shoulder with translation only.
+    # Translation preserves joint angles and distances; no per-arm scaling/mirroring.
+    left_anchor = np.array([INFERENCE_WIDTH / 2.0 - 52.5, 225.0], dtype=np.float32)
+    right_anchor = np.array([INFERENCE_WIDTH / 2.0 + 52.5, 225.0], dtype=np.float32)
+    p[[7, 9] + list(range(91, 112))] += left_anchor - p[5]
+    p[[8, 10] + list(range(112, 133))] += right_anchor - p[6]
+    p[5], p[6] = left_anchor, right_anchor
+
+    finite = np.isfinite(p).all(axis=1)
+    outside = (
+        (p[:, 0] < 0) | (p[:, 0] >= INFERENCE_WIDTH) |
+        (p[:, 1] < 0) | (p[:, 1] >= OUTPUT_HEIGHT)
+    )
+    s[~finite | outside] = 0.0
+    p[~finite] = np.array([INFERENCE_WIDTH / 2.0, ANCHOR_Y], dtype=np.float32)
+    points[0], confidence[0] = p, s
+    return points, confidence
 
 
 # --------------------------------------------------
@@ -87,20 +137,25 @@ def draw_hand(canvas, points, confidence, color):
     # Track which joints are connected to another valid joint.
     connected = set()
 
+    palm_span = 0.0
+    if confidence[5] >= KEYPOINT_THRESHOLD and confidence[17] >= KEYPOINT_THRESHOLD:
+        palm_span = float(np.linalg.norm(points[5] - points[17]))
+    finger_limit = float(np.clip(palm_span * 1.55, 22.0, 42.0))
+    palm_limit = float(np.clip(palm_span * 2.0, 34.0, 52.0))
+
     for a, b in HAND_CONNECTIONS:
-        if (
-            confidence[a] >= KEYPOINT_THRESHOLD
-            and confidence[b] >= KEYPOINT_THRESHOLD
-        ):
-            draw_line(
-                canvas,
-                points[a],
-                points[b],
-                color,
-                3,
-            )
-            connected.add(a)
-            connected.add(b)
+        if confidence[a] < KEYPOINT_THRESHOLD or confidence[b] < KEYPOINT_THRESHOLD:
+            continue
+        length = float(np.linalg.norm(points[a] - points[b]))
+        max_length = palm_limit if a == 0 else finger_limit
+        if not np.isfinite(length) or length < 1.0 or length > max_length:
+            continue
+        p1, p2 = points[a], points[b]
+        if not all(-5 <= p[0] < INFERENCE_WIDTH + 5 and -5 <= p[1] < OUTPUT_HEIGHT + 5 for p in (p1, p2)):
+            continue
+        draw_line(canvas, p1, p2, color, 2)
+        connected.add(a)
+        connected.add(b)
 
     # Draw only connected joints. This avoids isolated floating dots.
     for index in connected:
@@ -120,15 +175,23 @@ def draw_skeleton(canvas, keypoints, scores):
     if len(keypoints) == 0:
         return canvas
 
-    points = keypoints[0]
-    confidence = scores[0]
+    points = keypoints[0].copy()
+    confidence = scores[0].copy()
 
-    # Draw complete body connections.
+    # Fixed shoulders and hip line. Arms were transformed around the shoulder
+    # midpoint before these anchors are applied, so arm roots stay aligned.
+    points[5] = [INFERENCE_WIDTH / 2.0 - 52.5, 225.0]
+    points[6] = [INFERENCE_WIDTH / 2.0 + 52.5, 225.0]
+    points[11] = [INFERENCE_WIDTH / 2.0 - 36.0, 350.0]
+    points[12] = [INFERENCE_WIDTH / 2.0 + 36.0, 350.0]
+
+    # Draw complete upper-body connections.
     # Do not apply a distance cutoff: it can hide valid limbs.
     for a, b in BODY_CONNECTIONS:
         if (
             confidence[a] >= KEYPOINT_THRESHOLD
             and confidence[b] >= KEYPOINT_THRESHOLD
+            and float(np.linalg.norm(points[a] - points[b])) <= 175.0
         ):
             draw_line(
                 canvas,
@@ -138,9 +201,8 @@ def draw_skeleton(canvas, keypoints, scores):
                 4,
             )
 
-    # Draw body joints, excluding face landmarks.
-    # Indices 5-16 include shoulders, arms, hips and legs.
-    for index in range(5, 17):
+    # Draw only upper-body joints; knees, ankles and feet are intentionally omitted.
+    for index in (5, 6, 7, 8, 9, 10, 11, 12):
         if confidence[index] >= KEYPOINT_THRESHOLD:
             draw_joint(
                 canvas,
@@ -149,67 +211,20 @@ def draw_skeleton(canvas, keypoints, scores):
                 4,
             )
 
-    # Create a clean head oval from face coordinates.
-    # Facial landmarks are used only to calculate its size.
-    # No eyes, nose, ears or face dots are drawn.
-    face_points = points[23:91]
-    face_scores = confidence[23:91]
-
-    valid_face = face_points[
-        face_scores >= KEYPOINT_THRESHOLD
-    ]
-
-    head_center = None
-    head_rx = 0
-    head_ry = 0
-
-    if len(valid_face) >= 5:
-        x_min, y_min = np.min(valid_face, axis=0)
-        x_max, y_max = np.max(valid_face, axis=0)
-
-        face_width = max(1.0, x_max - x_min)
-        face_height = max(1.0, y_max - y_min)
-
-        head_center = (
-            int((x_min + x_max) / 2),
-            int((y_min + y_max) / 2),
-        )
-
-        head_rx = max(12, int(face_width * 0.65))
-        head_ry = max(16, int(face_height * 0.65))
-
-        cv2.ellipse(
-            canvas,
-            head_center,
-            (head_rx, head_ry),
-            0,
-            0,
-            360,
-            HEAD_COLOR,
-            3,
-            cv2.LINE_AA,
-        )
-
-    # Connect the head to the shoulder midpoint.
-    if (
-        head_center is not None
-        and confidence[5] >= KEYPOINT_THRESHOLD
-        and confidence[6] >= KEYPOINT_THRESHOLD
-    ):
-        shoulder_mid = (points[5] + points[6]) / 2
-
-        neck_start = (
-            head_center[0],
-            head_center[1] + head_ry,
-        )
-
-        draw_line(
-            canvas,
-            neck_start,
-            shoulder_mid,
-            NECK_COLOR,
-            4,
-        )
+    # Keep a simple fixed head circle and neck; ignore face landmarks entirely.
+    shoulder_mid = (points[5] + points[6]) / 2.0
+    head_center = (int(shoulder_mid[0]), 174)
+    head_radius = 27
+    cv2.circle(
+        canvas, head_center, head_radius, HEAD_COLOR, 3, cv2.LINE_AA
+    )
+    draw_line(
+        canvas,
+        (head_center[0], head_center[1] + head_radius),
+        shoulder_mid,
+        NECK_COLOR,
+        3,
+    )
 
     # Draw hands separately.
     # No wrist-to-hand bridge is added until correspondence
@@ -265,9 +280,7 @@ def main():
         cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
     )
 
-    output_height = round(
-        original_height * INFERENCE_WIDTH / original_width
-    )
+    output_height = OUTPUT_HEIGHT
 
     output_fps = source_fps * PLAYBACK_SPEED
 
@@ -294,6 +307,7 @@ def main():
 
     records = []
     previous_points = None
+    previous_scores = None
     frame_index = 0
 
     try:
@@ -309,19 +323,25 @@ def main():
             )
 
             keypoints, scores = model(frame)
+            keypoints, scores = stabilize_pose(keypoints, scores)
             raw_points = keypoints.copy()
 
-            # Smooth coordinates to reduce frame-to-frame jitter.
+            # Smooth only landmarks that are confident in consecutive frames.
+            # Blending low-confidence points previously produced long stray lines.
             if previous_points is None:
                 smooth_points = keypoints.copy()
             else:
-                smooth_points = (
-                    SMOOTHING_ALPHA * keypoints
-                    + (1.0 - SMOOTHING_ALPHA)
-                    * previous_points
+                smooth_points = keypoints.copy()
+                valid_now = scores >= KEYPOINT_THRESHOLD
+                valid_before = previous_scores >= KEYPOINT_THRESHOLD
+                stable = valid_now & valid_before
+                smooth_points[stable] = (
+                    SMOOTHING_ALPHA * keypoints[stable]
+                    + (1.0 - SMOOTHING_ALPHA) * previous_points[stable]
                 )
 
             previous_points = smooth_points.copy()
+            previous_scores = scores.copy()
 
             # Skeleton-only output on a black background.
             canvas = np.zeros_like(frame)
