@@ -1,0 +1,7 @@
+{
+  "_comment": "Optional. Only for words that cannot be found by spelling. Format: \"word\": [\"BEST_CLIP_NAME\", \"FALLBACK_CLIP_NAME\"]. Lower-case words.",
+  "i": ["ME", "I", "I_ME"],
+  "my": ["MY", "ME"],
+  "mom": ["MOTHER", "MOM"],
+  "dad": ["FATHER", "DAD"]
+}

@@ -1,0 +1,51 @@
+
+# Secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python virtual environments
+.venv/
+.venv-*/
+venv/
+env/
+
+# Python cache and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+# Dataset videos - keep outside GitHub
+dataset/
+node_modules/
+
+# Local backups
+backups/
+*.backup
+*.backup_*
+*.bak
+*~
+
+# Generated output - preserve Drive inventory metadata
+output/*
+!output/drive_inventory.json
+!output/drive_inventory_enriched.json
+
+# Local runtime and temporary files
+*.log
+.DS_Store
+
+# Root-level backup files
+app_backup*.py
+app.py.backup*
+app_before_*.py
+app_pre_fix_*.py
+requirements.txt.backup*
+requirements.txt~
+
+# Database snapshots - retain only the active database
+database/*.db
+!database/isl_catalog.db
