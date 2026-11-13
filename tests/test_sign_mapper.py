@@ -68,12 +68,22 @@ def test_clip_is_inflected_but_sentence_is_base_form(index):
 def test_multiword_clip_and_phrase(index):
     assert gloss(index, "Thank you")[0] == ["THANK_YOU"]
     assert gloss(index, "good morning")[0] == ["GOOD_MORNING"]
-    assert gloss(index, "my home")[0] == ["MY", "HOME_HOUSE"]
 
+    g, rep = gloss(index, "my home")
+    assert g == ["MY"]
+
+    home = next(r for r in rep if r["word"] == "home")
+    assert home["how"] == "suggestion"
+    assert home["review"] is True
+    assert "HOME_HOUSE" in home["alternatives"]
 
 def test_spelling_variant(index):
     g, rep = gloss(index, "colors")
-    assert g == ["COLOUR"] and rep[0]["how"] == "fuzzy"       # not a synonym guess
+
+    assert g == []
+    assert rep[0]["how"] == "suggestion"
+    assert rep[0]["review"] is True
+    assert "COLOUR" in rep[0]["alternatives"]
 
 
 def test_names_are_fingerspelled(index):
@@ -100,4 +110,26 @@ def test_negation_kept(index):
 @pytest.mark.skipif(not tp.HAS_WORDNET, reason="WordNet not installed")
 def test_synonym_is_flagged_for_review(index):
     g, rep = gloss(index, "begin")
-    assert g == ["START"] and rep[0]["how"] == "synonym" and rep[0]["review"] is True
+
+    assert g == []
+    assert rep[0]["how"] == "suggestion"
+    assert rep[0]["review"] is True
+    assert "START" in rep[0]["alternatives"]
+
+def test_standalone_alphabet_letters_are_not_dropped(index):
+    for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        glosses, report = gloss(index, letter)
+        assert glosses == [letter], f"{letter} was not mapped correctly"
+        assert report[0]["how"] == "exact"
+
+
+def test_function_word_a_still_dropped_without_alphabet_clip(tmp_path):
+    root = tmp_path / "no_alphabet"
+    root.mkdir()
+    (root / "BOOK.mp4").write_bytes(b"x")
+
+    index = sm.ClipIndex(root)
+    glosses, report = gloss(index, "a book")
+
+    assert glosses == ["BOOK"]
+    assert report[0]["how"] == "dropped"

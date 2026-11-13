@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS videos (
     relative_path TEXT NOT NULL,
     local_path TEXT,
     drive_file_id TEXT,
+    drive_path TEXT,
     gloss TEXT,
     gloss_status TEXT NOT NULL DEFAULT 'needs_review'
         CHECK(gloss_status IN ('needs_review', 'verified')),

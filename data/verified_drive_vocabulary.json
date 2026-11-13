@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "description": "User-verified Google Drive ISL vocabulary clips. Exact word forms only.",
+  "terms": {
+    "hello": {
+      "gloss": "HELLO",
+      "filename": "Hello.mp4",
+      "drive_file_id": "1q25_z8OFiFiWlSAKuESn4mw9Cytpxmr3",
+      "drive_path": "ROOT/H/Hello.mp4",
+      "verified_by": "user"
+    },
+    "i": {
+      "gloss": "ME",
+      "filename": "I_Me.mp4",
+      "drive_file_id": "1lefg3-ffUzSudKdOO3YJ-IbO8lr06nk0",
+      "drive_path": "ROOT/I/I_Me.mp4",
+      "verified_by": "user"
+    },
+    "me": {
+      "gloss": "ME",
+      "filename": "I_Me.mp4",
+      "drive_file_id": "1lefg3-ffUzSudKdOO3YJ-IbO8lr06nk0",
+      "drive_path": "ROOT/I/I_Me.mp4",
+      "verified_by": "user"
+    },
+    "want": {
+      "gloss": "WANT",
+      "filename": "Want_Desire_Wish_For.mp4",
+      "drive_file_id": "1YAnh6odCU3a1OdyPboWiq98gfWNXwlBO",
+      "drive_path": "ROOT/W/Want_Desire_Wish_For.mp4",
+      "verified_by": "user"
+    },
+    "learn": {
+      "gloss": "LEARN",
+      "filename": "Learn.mp4",
+      "drive_file_id": "1fOfLXPhRvFd2j2doe_Mbab9EA6amoLW6",
+      "drive_path": "ROOT/L/Learn.mp4",
+      "verified_by": "user"
+    },
+    "make": {
+      "gloss": "MAKE",
+      "filename": "Make.mp4",
+      "drive_file_id": "15uLAWpMgafPpZV3fOX4dRE2j95SF4xrC",
+      "drive_path": "ROOT/M/Make.mp4",
+      "verified_by": "user"
+    },
+    "our": {
+      "gloss": "OUR",
+      "filename": "Our.mp4",
+      "drive_file_id": "1_vn3cYIq0FVoa83pnEJ890V8lqSKqNj1",
+      "drive_path": "ROOT/O/Our.mp4",
+      "verified_by": "user"
+    },
+    "we": {
+      "gloss": "WE",
+      "filename": "We.mp4",
+      "drive_file_id": "15UWhW79UX1klo8479BTU9VyJaqFi7gwD",
+      "drive_path": "ROOT/W/We.mp4",
+      "verified_by": "user"
+    },
+    "you": {
+      "gloss": "YOU",
+      "filename": "You.mp4",
+      "drive_file_id": "1AWOcuY6jFlh8b6M-MNdckfL2g67L3QmR",
+      "drive_path": "ROOT/Y/You.mp4",
+      "verified_by": "user"
+    }
+  }
+}
