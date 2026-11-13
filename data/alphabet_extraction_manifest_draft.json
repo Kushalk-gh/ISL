@@ -1,0 +1,329 @@
+{
+  "source_video": "dataset/Alphabets A to Z in one video/Alphabets A to Z , all in one video (Indian Sign Language).mp4",
+  "fps": 29.97002997,
+  "total_clips": 32,
+  "opening_z2_included": false,
+  "extraction_status": "draft_only",
+  "clips": [
+    {
+      "gloss": "A",
+      "variant": 1,
+      "filename": "A.mp4",
+      "start_frame": 46,
+      "end_frame_exclusive": 129,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "B",
+      "variant": 1,
+      "filename": "B.mp4",
+      "start_frame": 129,
+      "end_frame_exclusive": 189,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "C",
+      "variant": 1,
+      "filename": "C.mp4",
+      "start_frame": 189,
+      "end_frame_exclusive": 264,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "D",
+      "variant": 1,
+      "filename": "D.mp4",
+      "start_frame": 264,
+      "end_frame_exclusive": 344,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "E",
+      "variant": 1,
+      "filename": "E.mp4",
+      "start_frame": 344,
+      "end_frame_exclusive": 428,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "E",
+      "variant": 2,
+      "filename": "E_variant_2.mp4",
+      "start_frame": 428,
+      "end_frame_exclusive": 505,
+      "is_primary": false,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "E",
+      "variant": 3,
+      "filename": "E_variant_3.mp4",
+      "start_frame": 505,
+      "end_frame_exclusive": 580,
+      "is_primary": false,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "F",
+      "variant": 1,
+      "filename": "F.mp4",
+      "start_frame": 580,
+      "end_frame_exclusive": 641,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "G",
+      "variant": 1,
+      "filename": "G.mp4",
+      "start_frame": 641,
+      "end_frame_exclusive": 705,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "H",
+      "variant": 1,
+      "filename": "H.mp4",
+      "start_frame": 705,
+      "end_frame_exclusive": 775,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "I",
+      "variant": 1,
+      "filename": "I.mp4",
+      "start_frame": 775,
+      "end_frame_exclusive": 842,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "I",
+      "variant": 2,
+      "filename": "I_variant_2.mp4",
+      "start_frame": 842,
+      "end_frame_exclusive": 920,
+      "is_primary": false,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "J",
+      "variant": 1,
+      "filename": "J.mp4",
+      "start_frame": 920,
+      "end_frame_exclusive": 968,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "J",
+      "variant": 2,
+      "filename": "J_variant_2.mp4",
+      "start_frame": 968,
+      "end_frame_exclusive": 1036,
+      "is_primary": false,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "J",
+      "variant": 3,
+      "filename": "J_variant_3.mp4",
+      "start_frame": 1036,
+      "end_frame_exclusive": 1131,
+      "is_primary": false,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "K",
+      "variant": 1,
+      "filename": "K.mp4",
+      "start_frame": 1131,
+      "end_frame_exclusive": 1197,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "L",
+      "variant": 1,
+      "filename": "L.mp4",
+      "start_frame": 1197,
+      "end_frame_exclusive": 1274,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "M",
+      "variant": 1,
+      "filename": "M.mp4",
+      "start_frame": 1274,
+      "end_frame_exclusive": 1334,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "N",
+      "variant": 1,
+      "filename": "N.mp4",
+      "start_frame": 1334,
+      "end_frame_exclusive": 1393,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "O",
+      "variant": 1,
+      "filename": "O.mp4",
+      "start_frame": 1393,
+      "end_frame_exclusive": 1456,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "P",
+      "variant": 1,
+      "filename": "P.mp4",
+      "start_frame": 1456,
+      "end_frame_exclusive": 1532,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "Q",
+      "variant": 1,
+      "filename": "Q.mp4",
+      "start_frame": 1532,
+      "end_frame_exclusive": 1604,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "R",
+      "variant": 1,
+      "filename": "R.mp4",
+      "start_frame": 1604,
+      "end_frame_exclusive": 1652,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "S",
+      "variant": 1,
+      "filename": "S.mp4",
+      "start_frame": 1652,
+      "end_frame_exclusive": 1730,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "T",
+      "variant": 1,
+      "filename": "T.mp4",
+      "start_frame": 1730,
+      "end_frame_exclusive": 1786,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "U",
+      "variant": 1,
+      "filename": "U.mp4",
+      "start_frame": 1786,
+      "end_frame_exclusive": 1840,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "V",
+      "variant": 1,
+      "filename": "V.mp4",
+      "start_frame": 1840,
+      "end_frame_exclusive": 1906,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "W",
+      "variant": 1,
+      "filename": "W.mp4",
+      "start_frame": 1906,
+      "end_frame_exclusive": 1981,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "X",
+      "variant": 1,
+      "filename": "X.mp4",
+      "start_frame": 1981,
+      "end_frame_exclusive": 2031,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "Y",
+      "variant": 1,
+      "filename": "Y.mp4",
+      "start_frame": 2031,
+      "end_frame_exclusive": 2130,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "Z",
+      "variant": 1,
+      "filename": "Z.mp4",
+      "start_frame": 2130,
+      "end_frame_exclusive": 2192,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    },
+    {
+      "gloss": "Z",
+      "variant": 2,
+      "filename": "Z_variant_2.mp4",
+      "start_frame": 2192,
+      "end_frame_exclusive": 2245,
+      "is_primary": false,
+      "status": "needs_review",
+      "boundary_status": "provisional"
+    }
+  ]
+}

@@ -1,0 +1,329 @@
+{
+  "source_video": "dataset/Alphabets A to Z in one video/Alphabets A to Z , all in one video (Indian Sign Language).mp4",
+  "fps": 29.97002997,
+  "total_clips": 32,
+  "opening_z2_included": false,
+  "extraction_status": "candidate_only",
+  "clips": [
+    {
+      "gloss": "A",
+      "variant": 1,
+      "filename": "A.mp4",
+      "start_frame": 46,
+      "end_frame_exclusive": 129,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "B",
+      "variant": 1,
+      "filename": "B.mp4",
+      "start_frame": 129,
+      "end_frame_exclusive": 189,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "C",
+      "variant": 1,
+      "filename": "C.mp4",
+      "start_frame": 189,
+      "end_frame_exclusive": 264,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "D",
+      "variant": 1,
+      "filename": "D.mp4",
+      "start_frame": 264,
+      "end_frame_exclusive": 342,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "E",
+      "variant": 1,
+      "filename": "E.mp4",
+      "start_frame": 342,
+      "end_frame_exclusive": 428,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "E",
+      "variant": 2,
+      "filename": "E_variant_2.mp4",
+      "start_frame": 428,
+      "end_frame_exclusive": 506,
+      "is_primary": false,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "E",
+      "variant": 3,
+      "filename": "E_variant_3.mp4",
+      "start_frame": 506,
+      "end_frame_exclusive": 575,
+      "is_primary": false,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "F",
+      "variant": 1,
+      "filename": "F.mp4",
+      "start_frame": 575,
+      "end_frame_exclusive": 641,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "G",
+      "variant": 1,
+      "filename": "G.mp4",
+      "start_frame": 641,
+      "end_frame_exclusive": 703,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "H",
+      "variant": 1,
+      "filename": "H.mp4",
+      "start_frame": 703,
+      "end_frame_exclusive": 775,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "I",
+      "variant": 1,
+      "filename": "I.mp4",
+      "start_frame": 775,
+      "end_frame_exclusive": 842,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "I",
+      "variant": 2,
+      "filename": "I_variant_2.mp4",
+      "start_frame": 842,
+      "end_frame_exclusive": 920,
+      "is_primary": false,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "J",
+      "variant": 1,
+      "filename": "J.mp4",
+      "start_frame": 920,
+      "end_frame_exclusive": 968,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "J",
+      "variant": 2,
+      "filename": "J_variant_2.mp4",
+      "start_frame": 968,
+      "end_frame_exclusive": 1035,
+      "is_primary": false,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "J",
+      "variant": 3,
+      "filename": "J_variant_3.mp4",
+      "start_frame": 1035,
+      "end_frame_exclusive": 1131,
+      "is_primary": false,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "K",
+      "variant": 1,
+      "filename": "K.mp4",
+      "start_frame": 1131,
+      "end_frame_exclusive": 1195,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "L",
+      "variant": 1,
+      "filename": "L.mp4",
+      "start_frame": 1195,
+      "end_frame_exclusive": 1266,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "M",
+      "variant": 1,
+      "filename": "M.mp4",
+      "start_frame": 1266,
+      "end_frame_exclusive": 1331,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "N",
+      "variant": 1,
+      "filename": "N.mp4",
+      "start_frame": 1331,
+      "end_frame_exclusive": 1391,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "O",
+      "variant": 1,
+      "filename": "O.mp4",
+      "start_frame": 1391,
+      "end_frame_exclusive": 1456,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "P",
+      "variant": 1,
+      "filename": "P.mp4",
+      "start_frame": 1456,
+      "end_frame_exclusive": 1530,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "Q",
+      "variant": 1,
+      "filename": "Q.mp4",
+      "start_frame": 1530,
+      "end_frame_exclusive": 1592,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "R",
+      "variant": 1,
+      "filename": "R.mp4",
+      "start_frame": 1592,
+      "end_frame_exclusive": 1659,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "S",
+      "variant": 1,
+      "filename": "S.mp4",
+      "start_frame": 1659,
+      "end_frame_exclusive": 1730,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "T",
+      "variant": 1,
+      "filename": "T.mp4",
+      "start_frame": 1730,
+      "end_frame_exclusive": 1783,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "U",
+      "variant": 1,
+      "filename": "U.mp4",
+      "start_frame": 1783,
+      "end_frame_exclusive": 1839,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "V",
+      "variant": 1,
+      "filename": "V.mp4",
+      "start_frame": 1839,
+      "end_frame_exclusive": 1901,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "W",
+      "variant": 1,
+      "filename": "W.mp4",
+      "start_frame": 1901,
+      "end_frame_exclusive": 1980,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "X",
+      "variant": 1,
+      "filename": "X.mp4",
+      "start_frame": 1980,
+      "end_frame_exclusive": 2038,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "Y",
+      "variant": 1,
+      "filename": "Y.mp4",
+      "start_frame": 2038,
+      "end_frame_exclusive": 2123,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "Z",
+      "variant": 1,
+      "filename": "Z.mp4",
+      "start_frame": 2123,
+      "end_frame_exclusive": 2192,
+      "is_primary": true,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    },
+    {
+      "gloss": "Z",
+      "variant": 2,
+      "filename": "Z_variant_2.mp4",
+      "start_frame": 2192,
+      "end_frame_exclusive": 2245,
+      "is_primary": false,
+      "status": "needs_review",
+      "boundary_status": "label_transition_aligned_pending_gesture_review"
+    }
+  ]
+}

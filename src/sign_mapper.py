@@ -1,7 +1,8 @@
 """Pick sign clips for any sentence without per-word code.
 
-Strategy per word, best first (each result says HOW it matched, so nothing is silent):
-  exact -> alias -> lemma -> token -> synonym -> fuzzy -> fingerspell (names) -> missing
+Strategy per word:
+  exact -> alias -> lemma -> suggestion (token/spelling/synonym) -> fingerspell (names) -> missing
+Uncertain token, spelling and synonym matches are suggestions, never automatic glosses.
 Phrases such as THANK_YOU or GOOD_MORNING are tried first (longest first).
 """
 import difflib
@@ -65,9 +66,19 @@ class ClipEntry:
         self.key = key(self.stem)
         self.gloss = gloss_label(self.stem)
         self.tokens = [key(t) for t in re.split(r"[^A-Za-z0-9]+", self.stem) if t]
-        parts = [p.lower() for p in self.path.relative_to(root).parts[:-1]]
-        self.collection = parts[0] if parts else ""
-        self.lang = "hi" if any("hindi" in p for p in parts) else ("en" if any("english" in p for p in parts) else "")
+        try:
+            relative_parts = self.path.relative_to(Path(root).resolve()).parts
+            parts = [part.lower() for part in relative_parts[:-1]]
+            self.collection = parts[0] if parts else ""
+        except ValueError:
+            # Catalogue videos may live outside dataset_dir (for example,
+            # output/drive_cache). Keep indexing them instead of crashing.
+            parts = [part.lower() for part in self.path.parent.parts]
+            self.collection = self.path.parent.name.lower()
+
+        self.lang = "hi" if any("hindi" in part for part in parts) else (
+            "en" if any("english" in part for part in parts) else ""
+        )
 
 
 
@@ -124,25 +135,6 @@ class ClipIndex:
     def clips_for(self, k):
         return self.by_key.get(k, [])
 
-        self.by_key, self.by_token, self.lemma_map = {}, {}, {}
-        for e in self.entries:
-            if not e.key:
-                continue
-            self.by_key.setdefault(e.key, []).append(e)
-            if len(e.tokens) > 1:
-                for t in set(e.tokens):
-                    self.by_token.setdefault(t, []).append(e)
-            else:                                    # inflected filenames: Eating.mp4 answers "eat"
-                for cand in tp.lemma_candidates(e.stem)[:3]:
-                    self.lemma_map.setdefault(key(cand), set()).add(e.key)
-        self.letters = {k for k in self.by_key if len(k) == 1 and k.isalpha()}
-
-    def __len__(self):
-        return len(self.entries)
-
-    def clips_for(self, k):
-        return self.by_key.get(k, [])
-
 
 def _result(word, gloss="", how="missing", confidence=0.0, clips=0, note="", alternatives=None):
     return {"word": word, "gloss": gloss, "how": how, "confidence": confidence, "clips": clips,
@@ -185,28 +177,63 @@ def match_word(word, index, aliases, is_name=False, fingerspell_unknown=False):
         if keys:
             gloss, n = _pick(index, sorted(keys)[0])
             return _result(word, gloss, "lemma", 0.88, n, f"{word} ~ {gloss}")
-    # 4. token inside a multi-word filename: home -> HOME_HOUSE
+    # 4. Token, spelling and synonym matches are suggestions only.
+    # A token inside a descriptive filename can be contextually unrelated
+    # (e.g. "make" inside "ATONE_MAKE_AMENDS"). Never auto-select it.
+    token_suggestions = []
     for cand in [w] + cands:
         entries = index.by_token.get(key(cand), [])
-        if entries:
-            best = sorted(entries, key=lambda e: (len(e.tokens), e.key))[0]
-            return _result(word, best.gloss, "token", 0.85, len(index.clips_for(best.key)),
-                           f"{word} is part of {best.gloss}")
-    # 5. close spelling of the word or its base form: colour / color, small typos.
-    #    Tried BEFORE synonyms: a spelling variant is far more reliable than a guess.
+        for entry in entries:
+            if entry.gloss not in token_suggestions:
+                token_suggestions.append(entry.gloss)
+            if len(token_suggestions) >= 3:
+                break
+        if len(token_suggestions) >= 3:
+            break
+    if token_suggestions:
+        return _result(
+            word, "", "suggestion", 0.55, 0,
+            "word appears inside a descriptive filename; verify before using",
+            token_suggestions,
+        )
+
+    # Close spelling can be useful, but it is not reliable enough to select a sign.
+    fuzzy_suggestions = []
     for form in [w] + cands[:2]:
         if len(form) >= 4:
-            close = difflib.get_close_matches(key(form), list(index.by_key), n=3, cutoff=0.84)
-            if close:
-                gloss, n = _pick(index, close[0])
-                return _result(word, gloss, "fuzzy", 0.6, n, f"spelled like {gloss}",
-                               [index.by_key[c][0].gloss for c in close[1:]])
-    # 6. synonym via WordNet (can change meaning: always flagged for review)
+            close = difflib.get_close_matches(
+                key(form), list(index.by_key), n=3, cutoff=0.84
+            )
+            for candidate_key in close:
+                candidate_entries = index.by_key.get(candidate_key, [])
+                if candidate_entries:
+                    label = candidate_entries[0].gloss
+                    if label not in fuzzy_suggestions:
+                        fuzzy_suggestions.append(label)
+    if fuzzy_suggestions:
+        return _result(
+            word, "", "suggestion", 0.55, 0,
+            "similar spelling only; verify that this is the intended sign",
+            fuzzy_suggestions[:3],
+        )
+
+    # WordNet synonyms can change meaning. Show them only as suggestions.
+    synonym_suggestions = []
     for base in [w] + cands[:2]:
         for syn in tp.synonyms(base):
-            gloss, n = _pick(index, key(syn))
-            if gloss:
-                return _result(word, gloss, "synonym", 0.65, n, f"synonym of '{base}': verify the meaning")
+            gloss, _ = _pick(index, key(syn))
+            if gloss and gloss not in synonym_suggestions:
+                synonym_suggestions.append(gloss)
+            if len(synonym_suggestions) >= 3:
+                break
+        if len(synonym_suggestions) >= 3:
+            break
+    if synonym_suggestions:
+        return _result(
+            word, "", "suggestion", 0.5, 0,
+            "possible synonym; confirm the meaning before using",
+            synonym_suggestions,
+        )
     # 7. fingerspell names (and other unknown words if asked)
     if (is_name or fingerspell_unknown) and w.isalpha() and all(c.upper() in index.letters for c in w):
         return _result(word, " ".join(c.upper() for c in w), "fingerspell", 0.5, len(w),
@@ -221,6 +248,17 @@ def analyse_sentence(text, index, aliases=None, fingerspell_unknown=False):
     """Return (gloss_list, report_rows). gloss_list is ready for the existing pipeline."""
     aliases = aliases if aliases is not None else load_aliases()
     words = tp.tokenize(text)
+
+    # Prioritize alphabet clips when the entire input is one standalone letter.
+    if len(words) == 1:
+        word = words[0][0]
+        letter = key(word)
+        if len(letter) == 1 and letter in index.letters:
+            entries = index.clips_for(letter)
+            return [entries[0].gloss], [
+                _result(word, entries[0].gloss, "exact", 1.0, len(entries))
+            ]
+
     glosses, report = [], []
     i = 0
     while i < len(words):
@@ -251,7 +289,11 @@ def analyse_sentence(text, index, aliases=None, fingerspell_unknown=False):
         prev = [w.lower() for w, _ in words[max(0, i - 2):i]]
         after_name_marker = prev[-2:] == ["name", "is"] or (prev and prev[-1] in ("called", "named"))
         is_name = looks_like_name or bool(after_name_marker)
-        if word.lower() in tp.STOP_WORDS and not (word.lower() in aliases and key(word) in index.by_key):
+        if (
+            word.lower() in tp.STOP_WORDS
+            and key(word) not in index.letters
+            and not (word.lower() in aliases and key(word) in index.by_key)
+        ):
             report.append(_result(word, "", "dropped", 0.0, 0, "function word (not signed in ISL)"))
             i += 1
             continue
