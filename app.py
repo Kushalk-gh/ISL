@@ -116,7 +116,7 @@ PASSIVE_HANG_SW = 1.0               # wrist at/below this many shoulder-widths =
 READY_BLEND_WINDOW = 9              # frames used to ease into/out of the ready pose
 HAND_GAP_FILL_MAX_FRAMES = 4        # bridge dropouts of a hand point up to this many frames
 # Pose model speed/accuracy: "lightweight" (current), or try "balanced"/"performance".
-POSE_MODE = "lightweight"
+POSE_MODE = "balanced"
 BODY_THRESHOLD = 0.30
 HAND_THRESHOLD = 0.30
 HAND_MAX_LINE_LENGTH = 40.0
@@ -373,7 +373,10 @@ def apply_verified_drive_vocabulary(glosses, report):
 
     for row in report:
         word = str(row.get("word", "")).strip().lower()
-        if row.get("gloss") or word not in verified:
+        if word not in verified:
+            continue
+
+        if row.get("gloss") and row.get("how") != "fingerspell":
             continue
         gloss = verified[word]
         row.update({
@@ -404,7 +407,9 @@ def analyse_text(text):
         index = _cached_clip_index(_catalogue_signature())
         if len(index):
             aliases = load_aliases(PROJECT_DIR / "data" / "gloss_aliases.json")
-            glosses, report = analyse_sentence(text, index, aliases)
+            glosses, report = analyse_sentence(
+                text, index, aliases, fingerspell_unknown=False
+            )
             return apply_verified_drive_vocabulary(glosses, report)
     return sentence_to_gloss(text), None
 
@@ -452,6 +457,97 @@ def resize_keep_aspect(frame, width=WIDTH, height=HEIGHT):
     x0, y0 = (width - new_w) // 2, (height - new_h) // 2
     canvas[y0:y0 + new_h, x0:x0 + new_w] = resized
     return canvas
+
+
+
+def load_hand_landmarker():
+    """Load MediaPipe HandLandmarker in video tracking mode."""
+    from mediapipe.tasks import python as mp_python
+    from mediapipe.tasks.python import vision
+
+    model_file = Path(__file__).resolve().parent / "models" / "hand_landmarker.task"
+    if not model_file.exists():
+        raise FileNotFoundError(f"MediaPipe model missing: {model_file}")
+
+    options = vision.HandLandmarkerOptions(
+        base_options=mp_python.BaseOptions(
+            model_asset_path=str(model_file),
+            delegate=mp_python.BaseOptions.Delegate.CPU,
+        ),
+        running_mode=vision.RunningMode.VIDEO,
+        num_hands=2,
+        min_hand_detection_confidence=0.35,
+        min_hand_presence_confidence=0.35,
+        min_tracking_confidence=0.35,
+    )
+    return vision.HandLandmarker.create_from_options(options)
+
+
+def _refine_hands_with_mediapipe(
+    frame, keypoints, scores, hand_model, timestamp_ms
+):
+    """Track hands across video frames and anchor them to RTMPose wrists."""
+    import mediapipe as mp
+    from itertools import permutations
+
+    result_points = np.asarray(keypoints, dtype=np.float32).copy()
+    result_scores = np.asarray(scores, dtype=np.float32).copy()
+
+    if result_points.ndim != 3 or result_points.shape[1] < 133:
+        return result_points, result_scores
+
+    person = _main_person(result_points, result_scores)
+    rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+
+    result = hand_model.detect_for_video(image, int(timestamp_ms))
+
+    if not result.hand_landmarks:
+        return result_points, result_scores
+
+    height, width = frame.shape[:2]
+    detections = []
+
+    for landmarks in result.hand_landmarks:
+        coords = np.array(
+            [[lm.x * width, lm.y * height] for lm in landmarks],
+            dtype=np.float32,
+        )
+        detections.append(coords)
+
+    wrists = result_points[person, [9, 10], :2]
+    assignments = None
+    best_cost = float("inf")
+
+    for slots in permutations([0, 1], len(detections)):
+        distances = [
+            float(np.linalg.norm(detections[i][0] - wrists[slot]))
+            for i, slot in enumerate(slots)
+        ]
+        if all(d < 180.0 for d in distances):
+            cost = sum(distances)
+            if cost < best_cost:
+                best_cost = cost
+                assignments = slots
+
+    if assignments is None:
+        return result_points, result_scores
+
+    for i, slot in enumerate(assignments):
+        start = 91 if slot == 0 else 112
+        coords = detections[i].copy()
+
+        # Preserve hand shape while aligning its wrist with RTMPose.
+        coords += wrists[slot] - coords[0]
+        coords[:, 0] = np.clip(coords[:, 0], 0, width - 1)
+        coords[:, 1] = np.clip(coords[:, 1], 0, height - 1)
+        coords[0] = wrists[slot]
+
+        result_points[person, start:start + 21, :2] = coords
+        result_scores[person, start:start + 21] = 0.75
+
+    return result_points, result_scores
+
 
 
 @st.cache_resource
@@ -577,12 +673,23 @@ def stabilize_keypoints(keypoints, scores):
                         fit_scale = min(fit_scale, (hi - origin_axis) / max(d, 1e-6))
 
     fit_scale = float(np.clip(fit_scale, 0.45, 1.0))
-    for shoulder_idx, anchor, ids in (
-        (5, anchor5, [7, 9] + list(range(91, 112))),
-        (6, anchor6, [8, 10] + list(range(112, 133))),
+
+    # Preserve hand size and finger geometry. Fit only the arm joints,
+    # then translate each complete hand by the wrist's movement.
+    for shoulder_idx, anchor, elbow_idx, wrist_idx, hand_start in (
+        (5, anchor5, 7, 9, 91),
+        (6, anchor6, 8, 10, 112),
     ):
         origin = points[shoulder_idx].copy()
-        points[ids] = anchor + (points[ids] - origin) * fit_scale
+        old_wrist = points[wrist_idx].copy()
+        hand = points[hand_start:hand_start + 21].copy()
+
+        points[[elbow_idx, wrist_idx]] = (
+            anchor + (points[[elbow_idx, wrist_idx]] - origin) * fit_scale
+        )
+
+        wrist_shift = points[wrist_idx] - old_wrist
+        points[hand_start:hand_start + 21] = hand + wrist_shift
 
     points[5], points[6] = anchor5, anchor6
     # Fixed torso/hip geometry is rendered separately; retain facial/hand scores.
@@ -712,6 +819,31 @@ def draw_skeleton(canvas, points, scores):
             bridge_len = float(np.linalg.norm(root - wrist))
             if 3.0 <= bridge_len <= WRIST_BRIDGE_MAX_LENGTH:
                 cv2.line(canvas, tuple(np.round(wrist).astype(int)), tuple(np.round(root).astype(int)), color, thickness, cv2.LINE_AA)
+
+        # Draw visible hand joints and emphasize fingertips.
+        fingertip_indices = {4, 8, 12, 16, 20}
+
+        for idx in range(21):
+            if hs[idx] < HAND_THRESHOLD or not np.isfinite(hp[idx]).all():
+                continue
+
+            px, py = np.round(hp[idx]).astype(int)
+
+            if not (0 <= px < WIDTH and 0 <= py < HEIGHT):
+                continue
+
+            if idx == 0:
+                # Palm root
+                cv2.circle(canvas, (px, py), 4, color, -1, cv2.LINE_AA)
+
+            elif idx in fingertip_indices:
+                # Fingertip highlight
+                cv2.circle(canvas, (px, py), 4, color, 2, cv2.LINE_AA)
+                cv2.circle(canvas, (px, py), 2, color, -1, cv2.LINE_AA)
+
+            else:
+                # Finger and palm joints
+                cv2.circle(canvas, (px, py), 2, color, -1, cv2.LINE_AA)
     return canvas
 
 
@@ -886,26 +1018,95 @@ def _fill_short_hand_gaps(pose_frames, max_gap=HAND_GAP_FILL_MAX_FRAMES):
 
 
 def _smooth_pose_sequence(pose_frames, alpha=0.78):
-    """Light confidence-aware smoothing within a gloss, preserving fast movement."""
+    """Stabilize thumb and little-finger motion while preserving sign changes."""
     if not pose_frames:
         return pose_frames
+
     output = []
     previous_points = previous_scores = previous_gloss = None
-    indices = list(range(7, 11)) + list(range(91, 133))
+
     for points, scores, gloss, is_transition in pose_frames:
         points = points.copy()
+
         if gloss != previous_gloss or is_transition:
             previous_points = previous_scores = None
+
         if previous_points is not None:
-            for idx in indices:
+            # Stabilize the two arm wrists first.
+            for idx in (9, 10):
                 if scores[idx] >= HAND_THRESHOLD and previous_scores[idx] >= HAND_THRESHOLD:
                     distance = float(np.linalg.norm(points[idx] - previous_points[idx]))
-                    # Smooth normal jitter only; do not drag rapid sign actions behind.
                     if np.isfinite(distance) and distance <= 65.0:
-                        points[idx] = alpha * points[idx] + (1.0 - alpha) * previous_points[idx]
+                        points[idx] = (
+                            alpha * points[idx]
+                            + (1.0 - alpha) * previous_points[idx]
+                        )
+
+            for hand_start in (91, 112):
+                # MediaPipe hand landmark groups:
+                # thumb = 1..4, index = 5..8, middle = 9..12,
+                # ring = 13..16, little finger = 17..20.
+                for offset in range(1, 21):
+                    idx = hand_start + offset
+
+                    if (
+                        scores[idx] < HAND_THRESHOLD
+                        or previous_scores[idx] < HAND_THRESHOLD
+                    ):
+                        continue
+
+                    distance = float(
+                        np.linalg.norm(points[idx] - previous_points[idx])
+                    )
+
+                    # Avoid smoothing across large genuine sign movements.
+                    if not np.isfinite(distance) or distance > 65.0:
+                        continue
+
+                    if 1 <= offset <= 4:
+                        # Stronger thumb stabilization for F.
+                        if distance <= 18.0:
+                            current_weight = 0.28
+                        elif distance <= 40.0:
+                            current_weight = 0.42
+                        else:
+                            current_weight = 0.62
+
+                    elif 17 <= offset <= 20:
+                        # Stabilize the complete little finger for S.
+                        if distance <= 18.0:
+                            current_weight = 0.35
+                        elif distance <= 40.0:
+                            current_weight = 0.52
+                        else:
+                            current_weight = 0.70
+
+                    else:
+                        # Preserve the previous adaptive smoothing for other fingers.
+                        if distance <= 18.0:
+                            current_weight = 0.52
+                        elif distance <= 40.0:
+                            current_weight = 0.68
+                        else:
+                            current_weight = 0.82
+
+                    points[idx] = (
+                        current_weight * points[idx]
+                        + (1.0 - current_weight) * previous_points[idx]
+                    )
+
+        # Preserve exact connection between each hand wrist and arm wrist.
+        points[91] = points[9]
+        points[112] = points[10]
+
         output.append((points, scores, gloss, is_transition))
-        previous_points, previous_scores, previous_gloss = points.copy(), scores.copy(), gloss
+        previous_points = points.copy()
+        previous_scores = scores.copy()
+        previous_gloss = gloss
+
     return output
+
+
 
 
 def _trim_rest_edges(frames, rest_flags, start_index, end_index, min_rest=3, hold=1):
@@ -1135,12 +1336,14 @@ def process_gloss_sequence(gloss_items, clip_paths, progress_bar, status):
     between words when the source clips contain neutral resting frames.
     """
     model = load_pose_model()
+    hand_model = load_hand_landmarker()
     if OUTPUT_VIDEO.exists():
         OUTPUT_VIDEO.unlink()
 
     records = []
     rendered_clips = []
     total_clips = len(gloss_items)
+    hand_timestamp_ms = 0
     output_fps = 20.0
 
     for clip_index, gloss in enumerate(gloss_items):
@@ -1183,6 +1386,7 @@ def process_gloss_sequence(gloss_items, clip_paths, progress_bar, status):
         source_fps = cap.get(cv2.CAP_PROP_FPS)
         if not source_fps or source_fps <= 0:
             source_fps = 25.0
+        hand_frame_interval_ms = max(1, int(round(1000.0 / source_fps)))
         output_fps = max(5.0, OUTPUT_FPS * PLAYBACK_SPEED)
 
         # Use motion-aware boundaries calculated during the initial source scan.
@@ -1208,6 +1412,10 @@ def process_gloss_sequence(gloss_items, clip_paths, progress_bar, status):
                 break
             frame = resize_keep_aspect(frame)
             keypoints, scores = model(frame)
+            if keypoints is not None and scores is not None and len(keypoints):
+                keypoints, scores = _refine_hands_with_mediapipe(
+                    frame, keypoints, scores, hand_model, hand_timestamp_ms
+                )
 
             if keypoints is not None and scores is not None and len(keypoints):
                 stabilized = stabilize_keypoints(keypoints, scores)
@@ -1217,6 +1425,7 @@ def process_gloss_sequence(gloss_items, clip_paths, progress_bar, status):
                         (points.astype(np.float32), pose_scores.astype(np.float32), gloss, False)
                     )
                     clip_source_indices.append(frame_index)
+            hand_timestamp_ms += hand_frame_interval_ms
             frame_index += 1
             progress_bar.progress(
                 min((clip_index + (frame_index - start_frame) / max(1, end_frame - start_frame)) / total_clips, 0.92)
