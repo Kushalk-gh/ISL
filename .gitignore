@@ -19,7 +19,7 @@ __pycache__/
 .coverage
 
 # Dataset videos - keep outside GitHub
-dataset/
+# Dataset: exclude everything except approved project evidence
 node_modules/
 
 # Local backups
@@ -49,3 +49,40 @@ requirements.txt~
 # Database snapshots - retain only the active database
 database/*.db
 !database/isl_catalog.db
+# Approved dataset evidence for the project repository
+!dataset/
+dataset/*
+
+!dataset/alphabets/
+dataset/alphabets/*
+!dataset/alphabets/extraction_report.csv
+
+!dataset/Ignore_videos/
+dataset/Ignore_videos/*
+
+!dataset/Ignore_videos/ISL-FS/
+dataset/Ignore_videos/ISL-FS/*
+
+!dataset/Ignore_videos/ISL-FS/annotations/
+dataset/Ignore_videos/ISL-FS/annotations/*
+!dataset/Ignore_videos/ISL-FS/annotations/clip_quality_report.csv
+!dataset/Ignore_videos/ISL-FS/annotations/excluded_annotations.csv
+!dataset/Ignore_videos/ISL-FS/annotations/extraction_manifest.csv
+!dataset/Ignore_videos/ISL-FS/annotations/letter_annotations.csv
+!dataset/Ignore_videos/ISL-FS/annotations/letter_annotations.json
+!dataset/Ignore_videos/ISL-FS/annotations/sample_candidates.csv
+!dataset/Ignore_videos/ISL-FS/annotations/validated_annotations.csv
+
+!dataset/Ignore_videos/ISL-FS/rtmpose_test/
+dataset/Ignore_videos/ISL-FS/rtmpose_test/*
+!dataset/Ignore_videos/ISL-FS/rtmpose_test/first_pose.npz
+!dataset/Ignore_videos/ISL-FS/rtmpose_test/first_pose_preview.jpg
+
+!dataset/Ignore_videos/Ignore_Alphabets A to Z in one video/
+dataset/Ignore_videos/Ignore_Alphabets A to Z in one video/*
+!dataset/Ignore_videos/Ignore_Alphabets A to Z in one video/isl_alphabet_anchor_only_review/
+dataset/Ignore_videos/Ignore_Alphabets A to Z in one video/isl_alphabet_anchor_only_review/*
+!dataset/Ignore_videos/Ignore_Alphabets A to Z in one video/isl_alphabet_anchor_only_review/anchor_only_report.csv
+
+# Archive files - keep outside GitHub
+*.zip

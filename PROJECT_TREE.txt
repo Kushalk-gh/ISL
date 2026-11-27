@@ -1,0 +1,1070 @@
+ISL-TEXT-TO-SKELETON — PROJECT DIRECTORY TREE
+=======================================================
+Project location: project root (relative paths)
+Generated automatically from the current project directory.
+Virtual environments, Git internals and cache folders are excluded.
+Individual dataset files are summarized to keep this document readable.
+
+ISL-Text-to-Skeleton/
+├── backups
+│   ├── alphabet_extraction_v1
+│   │   ├── app.py
+│   │   ├── intelligent_source_selector.py
+│   │   └── isl_catalog.db
+│   ├── intelligent_source_v1
+│   │   ├── app.py
+│   │   ├── app_before_v1.py
+│   │   ├── google_drive_downloader_before_v1.py
+│   │   ├── intelligent_source_selector.py
+│   │   ├── isl_catalog_before_v1.db
+│   │   └── test_intelligent_source_selector.py
+│   ├── phase2
+│   │   ├── app_before_sqlite.py
+│   │   ├── catalogue_before_sqlite.py
+│   │   ├── isl_catalog_before_sqlite.db
+│   │   └── sign_mapper_before_sqlite.py
+│   ├── phase3
+│   │   └── isl_catalog_before_drive_import_20261103_160010.db
+│   └── ISL_Important_Backup_20261109_135410.zip
+├── data
+│   ├── alphabet_extraction_manifest_candidate.json
+│   ├── alphabet_extraction_manifest_candidate_before_pdf_corrections.json
+│   ├── alphabet_extraction_manifest_draft.json
+│   ├── gloss_aliases.json
+│   └── verified_drive_vocabulary.json
+├── database
+│   ├── isl_catalog.db
+│   ├── isl_catalog_after_bad_scan_20261106.db
+│   ├── isl_catalog_before_alphabet_registration_20261110.db
+│   ├── isl_catalog_before_dedupe_20261106_155903.db
+│   ├── isl_catalog_before_final_scan_test.db
+│   ├── isl_catalog_before_scanner_fix.db
+│   ├── isl_catalog_phase1_backup.db
+│   ├── isl_catalog_phase1_complete.db
+│   └── schema.sql
+├── dataset
+│   [Dataset files summarized: 19,774 files, 24.83 GB]
+│   ├── alphabets
+│   │   ├── A.mp4
+│   │   ├── B.mp4
+│   │   ├── C.mp4
+│   │   ├── D.mp4
+│   │   ├── E.mp4
+│   │   ├── E_variant_2.mp4
+│   │   ├── E_variant_3.mp4
+│   │   ├── extraction_report.csv
+│   │   ├── F.mp4
+│   │   ├── G.mp4
+│   │   ├── H.mp4
+│   │   ├── I.mp4
+│   │   ├── I_variant_2.mp4
+│   │   ├── J.mp4
+│   │   ├── J_variant_2.mp4
+│   │   ├── J_variant_3.mp4
+│   │   ├── K.mp4
+│   │   ├── L.mp4
+│   │   ├── M.mp4
+│   │   ├── N.mp4
+│   │   ├── O.mp4
+│   │   ├── P.mp4
+│   │   ├── Q.mp4
+│   │   ├── R.mp4
+│   │   ├── S.mp4
+│   │   ├── T.mp4
+│   │   ├── U.mp4
+│   │   ├── V.mp4
+│   │   ├── W.mp4
+│   │   ├── X.mp4
+│   │   ├── Y.mp4
+│   │   ├── Z.mp4
+│   │   └── Z_variant_2.mp4
+│   ├── drive_videos
+│   │   ├── A-20261102T081752Z-1-001
+│   │   │   └── A
+│   │   ├── A-20261102T081752Z-1-002
+│   │   │   └── A
+│   │   ├── A-20261102T081752Z-1-003
+│   │   │   └── A
+│   │   ├── A-20261102T081752Z-1-004
+│   │   │   └── A
+│   │   ├── A-20261102T081752Z-1-005
+│   │   │   └── A
+│   │   ├── A-20261102T081752Z-1-006
+│   │   │   └── A
+│   │   ├── A-20261102T081752Z-1-001.zip
+│   │   ├── A-20261102T081752Z-1-002.zip
+│   │   ├── A-20261102T081752Z-1-003.zip
+│   │   ├── A-20261102T081752Z-1-004.zip
+│   │   ├── A-20261102T081752Z-1-005.zip
+│   │   └── A-20261102T081752Z-1-006.zip
+│   ├── Ignore_videos
+│   │   ├── Ignore_Alphabets A to Z in one video
+│   │   │   ├── Alphabets A to Z , all in one video (Indian Sign Language)_parts
+│   │   │   ├── Alphabets A to Z , all in one video (Indian Sign Language)_parts (2)
+│   │   │   ├── isl_alphabet_anchor_only_review
+│   │   │   ├── Alphabets A to Z , all in one video (Indian Sign Language).mp4
+│   │   │   ├── Alphabets A to Z , all in one video (Indian Sign Language)_parts.zip
+│   │   │   ├── ISL_Alphabet_32_Clips.zip
+│   │   │   ├── isl_alphabet_anchor_only_review.zip
+│   │   │   ├── ISL_H_full_motion_candidate.mp4
+│   │   │   ├── part1(split-video.com).mp4
+│   │   │   ├── part2(split-video.com).mp4
+│   │   │   ├── part3(split-video.com).mp4
+│   │   │   ├── part4(split-video.com).mp4
+│   │   │   ├── part5(split-video.com).mp4
+│   │   │   └── part6(split-video.com).mp4
+│   │   └── ISL-FS
+│   │       ├── .cache
+│   │       │   [1 subdirectories not expanded]
+│   │       ├── alphabet_segments
+│   │       │   [26 subdirectories not expanded]
+│   │       ├── annotations
+│   │       ├── rtmpose_test
+│   │       ├── test_extraction
+│   │       ├── videos
+│   │       └── visual_review
+│   ├── ISL-FS
+│   │   └── rtmpose_test
+│   └── sentence_signs
+│       ├── 10000000_One_Crore.mp4
+│       ├── 100000_One_Lakh.mp4
+│       ├── 10000_Ten_Thousand.mp4
+│       ├── 1000_Thousand.mp4
+│       ├── 100_Hundred.mp4
+│       ├── 10_Ten.mp4
+│       ├── 11_Eleven.mp4
+│       ├── 120 Volt.mp4
+│       ├── 12_Twelve.mp4
+│       ├── 13_Thirteen.mp4
+│       ├── 14_Fourteen.mp4
+│       ├── 15_Fifteen.mp4
+│       ├── 16_Sixteen.mp4
+│       ├── 17_Seventeen.mp4
+│       ├── 18_Eighteen.mp4
+│       ├── 19_Nineteen.mp4
+│       ├── 1_One.mp4
+│       ├── 2000_Two_Thousand.mp4
+│       ├── 20_Twenty.mp4
+│       ├── 21_Twenty_One.mp4
+│       ├── 240 Volt.mp4
+│       ├── 2_Two.mp4
+│       ├── 30_Thirty.mp4
+│       ├── 3_Three.mp4
+│       ├── 3G.mp4
+│       ├── 404 error.mp4
+│       ├── 4_Four.mp4
+│       ├── 4G.mp4
+│       ├── 500_Five_Hundred.mp4
+│       ├── 50_Fifty.mp4
+│       ├── 5_Five.mp4
+│       ├── 5G.mp4
+│       ├── 60_Sixty.mp4
+│       ├── 6_Six.mp4
+│       ├── 70_Seventy.mp4
+│       ├── 7_Seven.mp4
+│       ├── 8_Eight.mp4
+│       ├── 9_Nine.mp4
+│       ├── A_bird_in_the_hand_is_worth_two_in_the_bush.mp4
+│       ├── Accelerated.mp4
+│       ├── B_Com.mp4
+│       ├── Colour.mp4
+│       ├── Colour_(Sign_2).mp4
+│       ├── Colour_Palette_1.mp4
+│       ├── Find.mp4
+│       ├── Fine_(Health).mp4
+│       ├── Go.mp4
+│       ├── Green_Bean.mp4
+│       ├── Green_Ear_Disease.mp4
+│       ├── Green_Room.mp4
+│       ├── House_Home.mp4
+│       ├── House_Lifting.mp4
+│       ├── How_(Explanation).mp4
+│       ├── How_Many.mp4
+│       ├── How_Much_(Explanation).mp4
+│       ├── ICICI_Bank.mp4
+│       ├── India.mp4
+│       ├── India_(Sign_2).mp4
+│       ├── Learn.mp4
+│       ├── Like.mp4
+│       ├── Look_Gaze_See.mp4
+│       ├── My.mp4
+│       ├── Name.mp4
+│       ├── No.mp4
+│       ├── No_Follow.mp4
+│       ├── No_Not.mp4
+│       ├── No_Pain_No_Gain.mp4
+│       ├── Numbers_(0-1_Crore).mp4
+│       ├── Numbers_(Mumbai_Maharashtra).mp4
+│       ├── Numbers_1-10_(Andhra_Pradesh_Telangana).mp4
+│       ├── Numbers_1-10_(Odisha).mp4
+│       ├── Numbers_1-10_(Thiruvananthapuram_Kerala).mp4
+│       ├── Please.mp4
+│       ├── Sign_Language.mp4
+│       ├── Sign_Language_Day.mp4
+│       ├── Signal_Lights_Turn_Lights_Blinkers.mp4
+│       ├── Signature_Sign.mp4
+│       ├── Slow.mp4
+│       ├── Slow_Passenger_Train.mp4
+│       ├── Understand_Comprehend.mp4
+│       ├── What's_Up.mp4
+│       ├── What.mp4
+│       ├── Whatever.mp4
+│       ├── When_(For_Days).mp4
+│       ├── Where.mp4
+│       ├── Which.mp4
+│       ├── While.mp4
+│       ├── Why_(Explanation).mp4
+│       ├── Why_(Sign_1).mp4
+│       ├── Why_(Sign_2).mp4
+│       ├── Yes.mp4
+│       ├── You.mp4
+│       ├── You_Can't_Judge_a_Book_by_Its_Cover.mp4
+│       └── Your.mp4
+├── logs
+├── models
+│   └── hand_landmarker.task
+├── output
+│   ├── alphabet_extracted_candidate
+│   │   ├── A.mp4
+│   │   ├── B.mp4
+│   │   ├── C.mp4
+│   │   ├── D.mp4
+│   │   ├── E.mp4
+│   │   ├── E_variant_2.mp4
+│   │   ├── E_variant_3.mp4
+│   │   ├── extraction_report.json
+│   │   ├── F.mp4
+│   │   ├── G.mp4
+│   │   ├── H.mp4
+│   │   ├── I.mp4
+│   │   ├── I_variant_2.mp4
+│   │   ├── J.mp4
+│   │   ├── J_variant_2.mp4
+│   │   ├── J_variant_3.mp4
+│   │   ├── K.mp4
+│   │   ├── L.mp4
+│   │   ├── M.mp4
+│   │   ├── N.mp4
+│   │   ├── O.mp4
+│   │   ├── P.mp4
+│   │   ├── Q.mp4
+│   │   ├── R.mp4
+│   │   ├── S.mp4
+│   │   ├── T.mp4
+│   │   ├── U.mp4
+│   │   ├── V.mp4
+│   │   ├── W.mp4
+│   │   ├── X.mp4
+│   │   ├── Y.mp4
+│   │   ├── Z.mp4
+│   │   └── Z_variant_2.mp4
+│   ├── alphabet_playback_test
+│   │   └── A_h264.mp4
+│   ├── alphabet_review
+│   │   ├── boundaries
+│   │   │   ├── review_groups
+│   │   │   ├── boundary_01_4.50s.jpg
+│   │   │   ├── boundary_02_5.75s.jpg
+│   │   │   ├── boundary_03_8.25s.jpg
+│   │   │   ├── boundary_04_11.50s.jpg
+│   │   │   ├── boundary_05_14.00s.jpg
+│   │   │   ├── boundary_06_16.75s.jpg
+│   │   │   ├── boundary_07_19.25s.jpg
+│   │   │   ├── boundary_08_21.25s.jpg
+│   │   │   ├── boundary_09_23.25s.jpg
+│   │   │   ├── boundary_10_26.00s.jpg
+│   │   │   ├── boundary_11_28.25s.jpg
+│   │   │   ├── boundary_12_30.75s.jpg
+│   │   │   ├── boundary_13_32.50s.jpg
+│   │   │   ├── boundary_14_34.75s.jpg
+│   │   │   ├── boundary_15_37.50s.jpg
+│   │   │   ├── boundary_16_40.00s.jpg
+│   │   │   ├── boundary_17_42.50s.jpg
+│   │   │   ├── boundary_18_44.50s.jpg
+│   │   │   ├── boundary_19_46.50s.jpg
+│   │   │   ├── boundary_20_48.75s.jpg
+│   │   │   ├── boundary_21_51.00s.jpg
+│   │   │   ├── boundary_22_53.25s.jpg
+│   │   │   ├── boundary_23_55.50s.jpg
+│   │   │   ├── boundary_24_58.00s.jpg
+│   │   │   ├── boundary_25_59.50s.jpg
+│   │   │   ├── boundary_26_61.25s.jpg
+│   │   │   ├── boundary_27_63.00s.jpg
+│   │   │   ├── boundary_28_66.50s.jpg
+│   │   │   ├── boundary_29_68.00s.jpg
+│   │   │   ├── boundary_30_71.00s.jpg
+│   │   │   ├── boundary_31_73.00s.jpg
+│   │   │   ├── boundary_32_75.50s.jpg
+│   │   │   └── boundary_33_76.50s.jpg
+│   │   ├── contact_sheets
+│   │   │   ├── contact_00_17.jpg
+│   │   │   ├── contact_17_34.jpg
+│   │   │   ├── contact_34_51.jpg
+│   │   │   ├── contact_51_68.jpg
+│   │   │   └── contact_68_85.jpg
+│   │   ├── corrected_candidate
+│   │   │   └── corrected_alphabet_gesture_review.pdf
+│   │   ├── dense_boundary_audit
+│   │   │   ├── dense_audit_01.jpg
+│   │   │   ├── dense_audit_02.jpg
+│   │   │   ├── dense_audit_03.jpg
+│   │   │   └── dense_audit_04.jpg
+│   │   ├── endpoints
+│   │   │   ├── end_74s.jpg
+│   │   │   ├── end_75s.jpg
+│   │   │   ├── endpoint_contact_sheet.jpg
+│   │   │   ├── frame_2.5s.jpg
+│   │   │   ├── frame_2.75s.jpg
+│   │   │   ├── frame_3.0s.jpg
+│   │   │   ├── frame_3.25s.jpg
+│   │   │   ├── frame_3.5s.jpg
+│   │   │   ├── frame_3.75s.jpg
+│   │   │   ├── frame_72.5s.jpg
+│   │   │   ├── frame_73.0s.jpg
+│   │   │   ├── frame_73.5s.jpg
+│   │   │   ├── frame_74.0s.jpg
+│   │   │   ├── frame_74.5s.jpg
+│   │   │   ├── frame_75.0s.jpg
+│   │   │   ├── start.jpg
+│   │   │   └── start_2s.jpg
+│   │   ├── final_boundary_audit
+│   │   │   ├── boundary_audit_01.jpg
+│   │   │   ├── boundary_audit_02.jpg
+│   │   │   ├── boundary_audit_03.jpg
+│   │   │   ├── boundary_audit_04.jpg
+│   │   │   ├── final_boundary_audit_01.jpg
+│   │   │   ├── final_boundary_audit_02.jpg
+│   │   │   └── final_boundary_audit_03.jpg
+│   │   ├── final_endpoint_audit
+│   │   │   ├── ending_Z2_audit.jpg
+│   │   │   └── opening_Z2_audit.jpg
+│   │   ├── final_precision
+│   │   │   ├── final_precision_contact_sheet.jpg
+│   │   │   ├── frame_0.00s.jpg
+│   │   │   ├── frame_0.25s.jpg
+│   │   │   ├── frame_0.50s.jpg
+│   │   │   ├── frame_0.75s.jpg
+│   │   │   ├── frame_1.00s.jpg
+│   │   │   ├── frame_1.25s.jpg
+│   │   │   ├── frame_1.50s.jpg
+│   │   │   ├── frame_1.75s.jpg
+│   │   │   ├── frame_2.00s.jpg
+│   │   │   ├── frame_2.25s.jpg
+│   │   │   ├── frame_2.50s.jpg
+│   │   │   ├── frame_74.50s.jpg
+│   │   │   ├── frame_74.65s.jpg
+│   │   │   ├── frame_74.75s.jpg
+│   │   │   ├── frame_74.85s.jpg
+│   │   │   └── frame_74.95s.jpg
+│   │   ├── gesture_ending_audit
+│   │   │   ├── A_to_B.jpg
+│   │   │   ├── B_to_C.jpg
+│   │   │   ├── C_to_D.jpg
+│   │   │   ├── D_to_E1.jpg
+│   │   │   ├── E1_to_E2.jpg
+│   │   │   ├── E2_to_E3.jpg
+│   │   │   ├── E3_to_F.jpg
+│   │   │   ├── F_to_G.jpg
+│   │   │   ├── G_to_H.jpg
+│   │   │   ├── H_to_I1.jpg
+│   │   │   ├── I1_to_I2.jpg
+│   │   │   ├── J1_to_J2.jpg
+│   │   │   ├── J2_to_J3.jpg
+│   │   │   ├── J3_to_K.jpg
+│   │   │   ├── K_to_L.jpg
+│   │   │   ├── L_to_M.jpg
+│   │   │   ├── M_to_N.jpg
+│   │   │   ├── N_to_O.jpg
+│   │   │   ├── O_to_P.jpg
+│   │   │   ├── P_to_Q.jpg
+│   │   │   ├── Q_to_R.jpg
+│   │   │   ├── R_to_S.jpg
+│   │   │   ├── S_to_T.jpg
+│   │   │   ├── T_to_U.jpg
+│   │   │   ├── U_to_V.jpg
+│   │   │   ├── V_to_W.jpg
+│   │   │   ├── W_to_X.jpg
+│   │   │   ├── X_to_Y.jpg
+│   │   │   ├── Y_to_Z1.jpg
+│   │   │   └── Z1_to_Z2.jpg
+│   │   ├── manifest_boundary_details
+│   │   │   ├── A_start.jpg
+│   │   │   ├── A_to_B.jpg
+│   │   │   ├── E1_to_E2.jpg
+│   │   │   ├── E2_to_E3.jpg
+│   │   │   ├── G_start.jpg
+│   │   │   ├── H_to_I1.jpg
+│   │   │   ├── I1_to_I2.jpg
+│   │   │   ├── J1_to_J2.jpg
+│   │   │   └── Z1_to_Z2.jpg
+│   │   ├── manifest_preview
+│   │   │   ├── manifest_preview_01.jpg
+│   │   │   ├── manifest_preview_02.jpg
+│   │   │   ├── manifest_preview_03.jpg
+│   │   │   ├── manifest_preview_04.jpg
+│   │   │   ├── manifest_preview_05.jpg
+│   │   │   ├── manifest_preview_06.jpg
+│   │   │   ├── manifest_preview_07.jpg
+│   │   │   └── manifest_preview_08.jpg
+│   │   ├── missing_boundary_audit
+│   │   │   ├── A-B_audit.jpg
+│   │   │   ├── A-B_audit_readable.jpg
+│   │   │   ├── B-C_audit.jpg
+│   │   │   └── B-C_audit_readable.jpg
+│   │   ├── one_frame_audit
+│   │   │   ├── one_frame_audit_01.jpg
+│   │   │   ├── one_frame_audit_02.jpg
+│   │   │   └── one_frame_audit_03.jpg
+│   │   ├── one_frame_transition_check
+│   │   │   ├── A_start.jpg
+│   │   │   ├── A_to_B.jpg
+│   │   │   ├── E1_to_E2.jpg
+│   │   │   ├── E2_to_E3.jpg
+│   │   │   ├── F_to_G.jpg
+│   │   │   ├── H_to_I1.jpg
+│   │   │   ├── I1_to_I2.jpg
+│   │   │   ├── J1_to_J2.jpg
+│   │   │   └── Z1_to_Z2.jpg
+│   │   ├── remaining_boundary_audit
+│   │   │   ├── remaining_audit_01.jpg
+│   │   │   ├── remaining_audit_02.jpg
+│   │   │   ├── remaining_audit_03.jpg
+│   │   │   ├── remaining_audit_04.jpg
+│   │   │   ├── remaining_audit_05.jpg
+│   │   │   ├── remaining_audit_06.jpg
+│   │   │   ├── remaining_audit_07.jpg
+│   │   │   └── remaining_audit_08.jpg
+│   │   ├── transition_details
+│   │   │   ├── ALL_TRANSITIONS_OVERVIEW.jpg
+│   │   │   ├── transition_group_01.jpg
+│   │   │   ├── transition_group_02.jpg
+│   │   │   ├── transition_group_03.jpg
+│   │   │   ├── transition_group_04.jpg
+│   │   │   ├── transition_group_05.jpg
+│   │   │   ├── transition_group_06.jpg
+│   │   │   ├── transition_group_07.jpg
+│   │   │   ├── transition_group_08.jpg
+│   │   │   ├── transition_group_09.jpg
+│   │   │   ├── transition_group_10.jpg
+│   │   │   └── transition_group_11.jpg
+│   │   ├── uncertain_boundary_audit
+│   │   │   ├── F_start.jpg
+│   │   │   ├── M_start.jpg
+│   │   │   ├── N_start.jpg
+│   │   │   ├── O_start.jpg
+│   │   │   ├── R_start.jpg
+│   │   │   ├── S_start.jpg
+│   │   │   ├── T_start.jpg
+│   │   │   ├── U_start.jpg
+│   │   │   ├── W_start.jpg
+│   │   │   ├── X_start.jpg
+│   │   │   ├── Y_start.jpg
+│   │   │   └── Z_start.jpg
+│   │   ├── wide_boundaries
+│   │   │   ├── review_groups
+│   │   │   ├── wide_01_4.50s.jpg
+│   │   │   ├── wide_02_5.75s.jpg
+│   │   │   ├── wide_03_8.25s.jpg
+│   │   │   ├── wide_04_11.50s.jpg
+│   │   │   ├── wide_05_14.00s.jpg
+│   │   │   ├── wide_06_16.75s.jpg
+│   │   │   ├── wide_07_19.25s.jpg
+│   │   │   ├── wide_08_21.25s.jpg
+│   │   │   ├── wide_09_23.25s.jpg
+│   │   │   ├── wide_10_26.00s.jpg
+│   │   │   ├── wide_11_28.25s.jpg
+│   │   │   ├── wide_12_30.75s.jpg
+│   │   │   ├── wide_13_32.50s.jpg
+│   │   │   ├── wide_14_34.75s.jpg
+│   │   │   ├── wide_15_37.50s.jpg
+│   │   │   ├── wide_16_40.00s.jpg
+│   │   │   ├── wide_17_42.50s.jpg
+│   │   │   ├── wide_18_44.50s.jpg
+│   │   │   ├── wide_19_46.50s.jpg
+│   │   │   ├── wide_20_48.75s.jpg
+│   │   │   ├── wide_21_51.00s.jpg
+│   │   │   ├── wide_22_53.25s.jpg
+│   │   │   ├── wide_23_55.50s.jpg
+│   │   │   ├── wide_24_58.00s.jpg
+│   │   │   ├── wide_25_59.50s.jpg
+│   │   │   ├── wide_26_61.25s.jpg
+│   │   │   ├── wide_27_63.00s.jpg
+│   │   │   ├── wide_28_66.50s.jpg
+│   │   │   ├── wide_29_68.00s.jpg
+│   │   │   ├── wide_30_71.00s.jpg
+│   │   │   ├── wide_31_73.00s.jpg
+│   │   │   ├── wide_32_75.50s.jpg
+│   │   │   └── wide_33_76.50s.jpg
+│   │   ├── alphabet_gesture_ending_audits.pdf
+│   │   ├── frame_000.00s.jpg
+│   │   ├── frame_000.25s.jpg
+│   │   ├── frame_000.50s.jpg
+│   │   ├── frame_000.75s.jpg
+│   │   ├── frame_001.00s.jpg
+│   │   ├── frame_001.25s.jpg
+│   │   ├── frame_001.50s.jpg
+│   │   ├── frame_001.75s.jpg
+│   │   ├── frame_002.00s.jpg
+│   │   ├── frame_002.25s.jpg
+│   │   ├── frame_002.50s.jpg
+│   │   ├── frame_002.75s.jpg
+│   │   ├── frame_003.00s.jpg
+│   │   ├── frame_003.25s.jpg
+│   │   ├── frame_003.50s.jpg
+│   │   ├── frame_003.75s.jpg
+│   │   ├── frame_004.00s.jpg
+│   │   ├── frame_004.25s.jpg
+│   │   ├── frame_004.50s.jpg
+│   │   ├── frame_004.75s.jpg
+│   │   ├── frame_005.00s.jpg
+│   │   ├── frame_005.25s.jpg
+│   │   ├── frame_005.50s.jpg
+│   │   ├── frame_005.75s.jpg
+│   │   ├── frame_006.00s.jpg
+│   │   ├── frame_006.25s.jpg
+│   │   ├── frame_006.50s.jpg
+│   │   ├── frame_006.75s.jpg
+│   │   ├── frame_007.00s.jpg
+│   │   ├── frame_007.25s.jpg
+│   │   ├── frame_007.50s.jpg
+│   │   ├── frame_007.75s.jpg
+│   │   ├── frame_008.00s.jpg
+│   │   ├── frame_008.25s.jpg
+│   │   ├── frame_008.50s.jpg
+│   │   ├── frame_008.75s.jpg
+│   │   ├── frame_009.00s.jpg
+│   │   ├── frame_009.25s.jpg
+│   │   ├── frame_009.50s.jpg
+│   │   ├── frame_009.75s.jpg
+│   │   ├── frame_010.00s.jpg
+│   │   ├── frame_010.25s.jpg
+│   │   ├── frame_010.50s.jpg
+│   │   ├── frame_010.75s.jpg
+│   │   ├── frame_011.00s.jpg
+│   │   ├── frame_011.25s.jpg
+│   │   ├── frame_011.50s.jpg
+│   │   ├── frame_011.75s.jpg
+│   │   ├── frame_012.00s.jpg
+│   │   ├── frame_012.25s.jpg
+│   │   ├── frame_012.50s.jpg
+│   │   ├── frame_012.75s.jpg
+│   │   ├── frame_013.00s.jpg
+│   │   ├── frame_013.25s.jpg
+│   │   ├── frame_013.50s.jpg
+│   │   ├── frame_013.75s.jpg
+│   │   ├── frame_014.00s.jpg
+│   │   ├── frame_014.25s.jpg
+│   │   ├── frame_014.50s.jpg
+│   │   ├── frame_014.75s.jpg
+│   │   ├── frame_015.00s.jpg
+│   │   ├── frame_015.25s.jpg
+│   │   ├── frame_015.50s.jpg
+│   │   ├── frame_015.75s.jpg
+│   │   ├── frame_016.00s.jpg
+│   │   ├── frame_016.25s.jpg
+│   │   ├── frame_016.50s.jpg
+│   │   ├── frame_016.75s.jpg
+│   │   ├── frame_017.00s.jpg
+│   │   ├── frame_017.25s.jpg
+│   │   ├── frame_017.50s.jpg
+│   │   ├── frame_017.75s.jpg
+│   │   ├── frame_018.00s.jpg
+│   │   ├── frame_018.25s.jpg
+│   │   ├── frame_018.50s.jpg
+│   │   ├── frame_018.75s.jpg
+│   │   ├── frame_019.00s.jpg
+│   │   ├── frame_019.25s.jpg
+│   │   ├── frame_019.50s.jpg
+│   │   ├── frame_019.75s.jpg
+│   │   ├── frame_020.00s.jpg
+│   │   ├── frame_020.25s.jpg
+│   │   ├── frame_020.50s.jpg
+│   │   ├── frame_020.75s.jpg
+│   │   ├── frame_021.00s.jpg
+│   │   ├── frame_021.25s.jpg
+│   │   ├── frame_021.50s.jpg
+│   │   ├── frame_021.75s.jpg
+│   │   ├── frame_022.00s.jpg
+│   │   ├── frame_022.25s.jpg
+│   │   ├── frame_022.50s.jpg
+│   │   ├── frame_022.75s.jpg
+│   │   ├── frame_023.00s.jpg
+│   │   ├── frame_023.25s.jpg
+│   │   ├── frame_023.50s.jpg
+│   │   ├── frame_023.75s.jpg
+│   │   ├── frame_024.00s.jpg
+│   │   ├── frame_024.25s.jpg
+│   │   ├── frame_024.50s.jpg
+│   │   ├── frame_024.75s.jpg
+│   │   ├── frame_025.00s.jpg
+│   │   ├── frame_025.25s.jpg
+│   │   ├── frame_025.50s.jpg
+│   │   ├── frame_025.75s.jpg
+│   │   ├── frame_026.00s.jpg
+│   │   ├── frame_026.25s.jpg
+│   │   ├── frame_026.50s.jpg
+│   │   ├── frame_026.75s.jpg
+│   │   ├── frame_027.00s.jpg
+│   │   ├── frame_027.25s.jpg
+│   │   ├── frame_027.50s.jpg
+│   │   ├── frame_027.75s.jpg
+│   │   ├── frame_028.00s.jpg
+│   │   ├── frame_028.25s.jpg
+│   │   ├── frame_028.50s.jpg
+│   │   ├── frame_028.75s.jpg
+│   │   ├── frame_029.00s.jpg
+│   │   ├── frame_029.25s.jpg
+│   │   ├── frame_029.50s.jpg
+│   │   ├── frame_029.75s.jpg
+│   │   ├── frame_030.00s.jpg
+│   │   ├── frame_030.25s.jpg
+│   │   ├── frame_030.50s.jpg
+│   │   ├── frame_030.75s.jpg
+│   │   ├── frame_031.00s.jpg
+│   │   ├── frame_031.25s.jpg
+│   │   ├── frame_031.50s.jpg
+│   │   ├── frame_031.75s.jpg
+│   │   ├── frame_032.00s.jpg
+│   │   ├── frame_032.25s.jpg
+│   │   ├── frame_032.50s.jpg
+│   │   ├── frame_032.75s.jpg
+│   │   ├── frame_033.00s.jpg
+│   │   ├── frame_033.25s.jpg
+│   │   ├── frame_033.50s.jpg
+│   │   ├── frame_033.75s.jpg
+│   │   ├── frame_034.00s.jpg
+│   │   ├── frame_034.25s.jpg
+│   │   ├── frame_034.50s.jpg
+│   │   ├── frame_034.75s.jpg
+│   │   ├── frame_035.00s.jpg
+│   │   ├── frame_035.25s.jpg
+│   │   ├── frame_035.50s.jpg
+│   │   ├── frame_035.75s.jpg
+│   │   ├── frame_036.00s.jpg
+│   │   ├── frame_036.25s.jpg
+│   │   ├── frame_036.50s.jpg
+│   │   ├── frame_036.75s.jpg
+│   │   ├── frame_037.00s.jpg
+│   │   ├── frame_037.25s.jpg
+│   │   ├── frame_037.50s.jpg
+│   │   ├── frame_037.75s.jpg
+│   │   ├── frame_038.00s.jpg
+│   │   ├── frame_038.25s.jpg
+│   │   ├── frame_038.50s.jpg
+│   │   ├── frame_038.75s.jpg
+│   │   ├── frame_039.00s.jpg
+│   │   ├── frame_039.25s.jpg
+│   │   ├── frame_039.50s.jpg
+│   │   ├── frame_039.75s.jpg
+│   │   ├── frame_040.00s.jpg
+│   │   ├── frame_040.25s.jpg
+│   │   ├── frame_040.50s.jpg
+│   │   ├── frame_040.75s.jpg
+│   │   ├── frame_041.00s.jpg
+│   │   ├── frame_041.25s.jpg
+│   │   ├── frame_041.50s.jpg
+│   │   ├── frame_041.75s.jpg
+│   │   ├── frame_042.00s.jpg
+│   │   ├── frame_042.25s.jpg
+│   │   ├── frame_042.50s.jpg
+│   │   ├── frame_042.75s.jpg
+│   │   ├── frame_043.00s.jpg
+│   │   ├── frame_043.25s.jpg
+│   │   ├── frame_043.50s.jpg
+│   │   ├── frame_043.75s.jpg
+│   │   ├── frame_044.00s.jpg
+│   │   ├── frame_044.25s.jpg
+│   │   ├── frame_044.50s.jpg
+│   │   ├── frame_044.75s.jpg
+│   │   ├── frame_045.00s.jpg
+│   │   ├── frame_045.25s.jpg
+│   │   ├── frame_045.50s.jpg
+│   │   ├── frame_045.75s.jpg
+│   │   ├── frame_046.00s.jpg
+│   │   ├── frame_046.25s.jpg
+│   │   ├── frame_046.50s.jpg
+│   │   ├── frame_046.75s.jpg
+│   │   ├── frame_047.00s.jpg
+│   │   ├── frame_047.25s.jpg
+│   │   ├── frame_047.50s.jpg
+│   │   ├── frame_047.75s.jpg
+│   │   ├── frame_048.00s.jpg
+│   │   ├── frame_048.25s.jpg
+│   │   ├── frame_048.50s.jpg
+│   │   ├── frame_048.75s.jpg
+│   │   ├── frame_049.00s.jpg
+│   │   ├── frame_049.25s.jpg
+│   │   ├── frame_049.50s.jpg
+│   │   ├── frame_049.75s.jpg
+│   │   ├── frame_050.00s.jpg
+│   │   ├── frame_050.25s.jpg
+│   │   ├── frame_050.50s.jpg
+│   │   ├── frame_050.75s.jpg
+│   │   ├── frame_051.00s.jpg
+│   │   ├── frame_051.25s.jpg
+│   │   ├── frame_051.50s.jpg
+│   │   ├── frame_051.75s.jpg
+│   │   ├── frame_052.00s.jpg
+│   │   ├── frame_052.25s.jpg
+│   │   ├── frame_052.50s.jpg
+│   │   ├── frame_052.75s.jpg
+│   │   ├── frame_053.00s.jpg
+│   │   ├── frame_053.25s.jpg
+│   │   ├── frame_053.50s.jpg
+│   │   ├── frame_053.75s.jpg
+│   │   ├── frame_054.00s.jpg
+│   │   ├── frame_054.25s.jpg
+│   │   ├── frame_054.50s.jpg
+│   │   ├── frame_054.75s.jpg
+│   │   ├── frame_055.00s.jpg
+│   │   ├── frame_055.25s.jpg
+│   │   ├── frame_055.50s.jpg
+│   │   ├── frame_055.75s.jpg
+│   │   ├── frame_056.00s.jpg
+│   │   ├── frame_056.25s.jpg
+│   │   ├── frame_056.50s.jpg
+│   │   ├── frame_056.75s.jpg
+│   │   ├── frame_057.00s.jpg
+│   │   ├── frame_057.25s.jpg
+│   │   ├── frame_057.50s.jpg
+│   │   ├── frame_057.75s.jpg
+│   │   ├── frame_058.00s.jpg
+│   │   ├── frame_058.25s.jpg
+│   │   ├── frame_058.50s.jpg
+│   │   ├── frame_058.75s.jpg
+│   │   ├── frame_059.00s.jpg
+│   │   ├── frame_059.25s.jpg
+│   │   ├── frame_059.50s.jpg
+│   │   ├── frame_059.75s.jpg
+│   │   ├── frame_060.00s.jpg
+│   │   ├── frame_060.25s.jpg
+│   │   ├── frame_060.50s.jpg
+│   │   ├── frame_060.75s.jpg
+│   │   ├── frame_061.00s.jpg
+│   │   ├── frame_061.25s.jpg
+│   │   ├── frame_061.50s.jpg
+│   │   ├── frame_061.75s.jpg
+│   │   ├── frame_062.00s.jpg
+│   │   ├── frame_062.25s.jpg
+│   │   ├── frame_062.50s.jpg
+│   │   ├── frame_062.75s.jpg
+│   │   ├── frame_063.00s.jpg
+│   │   ├── frame_063.25s.jpg
+│   │   ├── frame_063.50s.jpg
+│   │   ├── frame_063.75s.jpg
+│   │   ├── frame_064.00s.jpg
+│   │   ├── frame_064.25s.jpg
+│   │   ├── frame_064.50s.jpg
+│   │   ├── frame_064.75s.jpg
+│   │   ├── frame_065.00s.jpg
+│   │   ├── frame_065.25s.jpg
+│   │   ├── frame_065.50s.jpg
+│   │   ├── frame_065.75s.jpg
+│   │   ├── frame_066.00s.jpg
+│   │   ├── frame_066.25s.jpg
+│   │   ├── frame_066.50s.jpg
+│   │   ├── frame_066.75s.jpg
+│   │   ├── frame_067.00s.jpg
+│   │   ├── frame_067.25s.jpg
+│   │   ├── frame_067.50s.jpg
+│   │   ├── frame_067.75s.jpg
+│   │   ├── frame_068.00s.jpg
+│   │   ├── frame_068.25s.jpg
+│   │   ├── frame_068.50s.jpg
+│   │   ├── frame_068.75s.jpg
+│   │   ├── frame_069.00s.jpg
+│   │   ├── frame_069.25s.jpg
+│   │   ├── frame_069.50s.jpg
+│   │   ├── frame_069.75s.jpg
+│   │   ├── frame_070.00s.jpg
+│   │   ├── frame_070.25s.jpg
+│   │   ├── frame_070.50s.jpg
+│   │   ├── frame_070.75s.jpg
+│   │   ├── frame_071.00s.jpg
+│   │   ├── frame_071.25s.jpg
+│   │   ├── frame_071.50s.jpg
+│   │   ├── frame_071.75s.jpg
+│   │   ├── frame_072.00s.jpg
+│   │   ├── frame_072.25s.jpg
+│   │   ├── frame_072.50s.jpg
+│   │   ├── frame_072.75s.jpg
+│   │   ├── frame_073.00s.jpg
+│   │   ├── frame_073.25s.jpg
+│   │   ├── frame_073.50s.jpg
+│   │   ├── frame_073.75s.jpg
+│   │   ├── frame_074.00s.jpg
+│   │   ├── frame_074.25s.jpg
+│   │   ├── frame_074.50s.jpg
+│   │   ├── frame_074.75s.jpg
+│   │   ├── frame_075.00s.jpg
+│   │   ├── frame_075.25s.jpg
+│   │   ├── frame_075.50s.jpg
+│   │   ├── frame_075.75s.jpg
+│   │   ├── frame_076.00s.jpg
+│   │   ├── frame_076.25s.jpg
+│   │   ├── frame_076.50s.jpg
+│   │   ├── frame_076.75s.jpg
+│   │   ├── frame_077.00s.jpg
+│   │   ├── frame_077.25s.jpg
+│   │   ├── frame_077.50s.jpg
+│   │   ├── frame_077.75s.jpg
+│   │   ├── frame_078.00s.jpg
+│   │   ├── frame_078.25s.jpg
+│   │   ├── frame_078.50s.jpg
+│   │   ├── frame_078.75s.jpg
+│   │   ├── frame_079.00s.jpg
+│   │   ├── frame_079.25s.jpg
+│   │   ├── frame_079.50s.jpg
+│   │   ├── frame_079.75s.jpg
+│   │   ├── frame_080.00s.jpg
+│   │   ├── frame_080.25s.jpg
+│   │   ├── frame_080.50s.jpg
+│   │   ├── frame_080.75s.jpg
+│   │   ├── frame_081.00s.jpg
+│   │   ├── frame_081.25s.jpg
+│   │   ├── frame_081.50s.jpg
+│   │   ├── frame_081.75s.jpg
+│   │   ├── frame_082.00s.jpg
+│   │   ├── frame_082.25s.jpg
+│   │   ├── frame_082.50s.jpg
+│   │   ├── frame_082.75s.jpg
+│   │   ├── frame_083.00s.jpg
+│   │   ├── frame_083.25s.jpg
+│   │   ├── frame_083.50s.jpg
+│   │   ├── frame_083.75s.jpg
+│   │   ├── frame_084.00s.jpg
+│   │   ├── frame_084.25s.jpg
+│   │   ├── frame_084.50s.jpg
+│   │   ├── frame_084.75s.jpg
+│   │   └── frame_085.00s.jpg
+│   ├── alphabet_segmentation_review
+│   │   ├── candidate_clips
+│   │   │   ├── A.mp4
+│   │   │   ├── B.mp4
+│   │   │   ├── C.mp4
+│   │   │   ├── D.mp4
+│   │   │   ├── E.mp4
+│   │   │   ├── E_variant_2.mp4
+│   │   │   ├── E_variant_3.mp4
+│   │   │   ├── F.mp4
+│   │   │   ├── G.mp4
+│   │   │   ├── H.mp4
+│   │   │   ├── I.mp4
+│   │   │   ├── I_variant_2.mp4
+│   │   │   ├── J.mp4
+│   │   │   ├── J_variant_2.mp4
+│   │   │   ├── J_variant_3.mp4
+│   │   │   ├── K.mp4
+│   │   │   ├── L.mp4
+│   │   │   ├── M.mp4
+│   │   │   ├── N.mp4
+│   │   │   ├── O.mp4
+│   │   │   ├── P.mp4
+│   │   │   ├── Q.mp4
+│   │   │   ├── R.mp4
+│   │   │   ├── S.mp4
+│   │   │   ├── T.mp4
+│   │   │   ├── U.mp4
+│   │   │   ├── V.mp4
+│   │   │   ├── W.mp4
+│   │   │   ├── X.mp4
+│   │   │   ├── Y.mp4
+│   │   │   ├── Z.mp4
+│   │   │   └── Z_variant_2.mp4
+│   │   ├── dataset
+│   │   │   [Dataset files summarized: 2 files, 0.00 GB]
+│   │   │   └── ISL-FS
+│   │   │       [1 subdirectories not expanded]
+│   │   ├── alphabet_anchor_manifest.json
+│   │   ├── alphabet_candidates_review.zip
+│   │   ├── boundary_candidates.json
+│   │   ├── candidate_extraction_report.csv
+│   │   └── pose_features.csv
+│   ├── dataset_health
+│   │   ├── scan_results.csv
+│   │   ├── scan_results.jsonl
+│   │   └── scan_summary.json
+│   ├── dataset_health_full_v1_2
+│   │   ├── decoder_warnings.csv
+│   │   ├── scan_results.csv
+│   │   ├── scan_results.jsonl
+│   │   └── scan_summary.json
+│   ├── dataset_health_v1_2_pilot
+│   │   ├── decoder_warnings.csv
+│   │   ├── scan_results.csv
+│   │   ├── scan_results.jsonl
+│   │   └── scan_summary.json
+│   ├── drive_cache
+│   │   ├── 15uLAWpMgafPpZV3fOX4dRE2j95SF4xrC_Make.mp4
+│   │   ├── 15UWhW79UX1klo8479BTU9VyJaqFi7gwD_We.mp4
+│   │   ├── 1_vn3cYIq0FVoa83pnEJ890V8lqSKqNj1_Our.mp4
+│   │   ├── 1AWOcuY6jFlh8b6M-MNdckfL2g67L3QmR_You.mp4
+│   │   ├── 1CPyGgle8nWZGUug3PuyrNDpZbsJ6QgY7_A_Lot.mp4
+│   │   ├── 1fOfLXPhRvFd2j2doe_Mbab9EA6amoLW6_Learn.mp4
+│   │   ├── 1g8AOAyKV2Khw49DjEoqi7ianHHcSci2E_Family.mp4
+│   │   ├── 1gOcGWvH7K9KADpVCQL27auAbzFl3OrG8_Help.mp4
+│   │   ├── 1Ho1fvyHmW5W6WH4To_NdrGe5N5MVur6g_Fashion_Style.mp4
+│   │   ├── 1iBnYWivuvuKl5HyXPVgV0oxkd9y1GPhQ_Green.mp4
+│   │   ├── 1l5kMzojxzlvtZmAFKvdeN-K9v44BIwPV_Need_of_Irrigation.mp4
+│   │   ├── 1lefg3-ffUzSudKdOO3YJ-IbO8lr06nk0_I_Me.mp4
+│   │   ├── 1lF6PqUbYuPy14tLTkWrqX-9VMcScAPK9_Myself.mp4
+│   │   ├── 1q25_z8OFiFiWlSAKuESn4mw9Cytpxmr3_Hello.mp4
+│   │   ├── 1sCJp5TEdFqzwmB3pITVT8IUnZ2FKz_PJ_How_(Explanation).mp4
+│   │   ├── 1Sqzzm0srC_RpT1PgdhE4nUKzSX1ZtAky_Family.mp4
+│   │   ├── 1vdofbOg1GihyoblK9qfSbgWPp9DjK8Z7_B_A.mp4
+│   │   ├── 1YAnh6odCU3a1OdyPboWiq98gfWNXwlBO_Want_Desire_Wish_For.mp4
+│   │   ├── 1ZoNkVlJNfro9iBpS5GcZVw08xHT7YEAn_Aid.mp4
+│   │   ├── I_Me_opencv_compatible.mp4
+│   │   └── Myself_progressive_test.mp4
+│   ├── processed_video_cache
+│   │   ├── 1fOfLXPhRvFd2j2doe_Mbab9EA6amoLW6_Learn_a565e88f02e4c486_progressive_25fps.mp4
+│   │   ├── 1lefg3-ffUzSudKdOO3YJ-IbO8lr06nk0_I_Me_14bfa5423455c7d0_progressive_25fps.mp4
+│   │   ├── 1lF6PqUbYuPy14tLTkWrqX-9VMcScAPK9_Myself_3e54f88e5c9fa9bf_progressive_25fps.mp4
+│   │   ├── A_5563c930ae753639_progressive_25fps.mp4
+│   │   ├── A_6e487958e54af5b8_progressive_25fps.mp4
+│   │   ├── A_ae1d929b7a382a0c_progressive_25fps.mp4
+│   │   ├── B_e5f7f8d0831fd338_progressive_25fps.mp4
+│   │   ├── C_d6239e3ff53c598d_progressive_25fps.mp4
+│   │   ├── D_9b5bfeb049fdad71_progressive_25fps.mp4
+│   │   ├── E_54ef85b9f6e32c81_progressive_25fps.mp4
+│   │   ├── F_749550539adb94bb_progressive_25fps.mp4
+│   │   ├── F_F_2940f5632afaba4a_progressive_25fps.mp4
+│   │   ├── G_2fb2d4bc43f65270_progressive_25fps.mp4
+│   │   ├── H_a5531720119dc290_progressive_25fps.mp4
+│   │   ├── I_d38bd69420063230_progressive_25fps.mp4
+│   │   ├── J_493de2626b89d338_progressive_25fps.mp4
+│   │   ├── K_42f4b2bd33b6b290_progressive_25fps.mp4
+│   │   ├── L_e274a3d697635d16_progressive_25fps.mp4
+│   │   ├── Like_caa5d69aeed14edf_progressive_25fps.mp4
+│   │   ├── M_c37be0430c5ea934_progressive_25fps.mp4
+│   │   ├── N_4c7935b1b66ceaf0_progressive_25fps.mp4
+│   │   ├── O_3aa87e8001db93cc_progressive_25fps.mp4
+│   │   ├── P_a6a094ed49507964_progressive_25fps.mp4
+│   │   ├── Q_a83c1d54c112c7e9_progressive_25fps.mp4
+│   │   ├── R_ca4a42f519eb8a97_progressive_25fps.mp4
+│   │   ├── S_9217f237d078c7b9_progressive_25fps.mp4
+│   │   ├── Sign_Language_f8b1adcfc2e0a1a5_progressive_25fps.mp4
+│   │   ├── T_589b292c938d28e6_progressive_25fps.mp4
+│   │   ├── U_b122bd2629b23443_progressive_25fps.mp4
+│   │   ├── V_ab6815fc204d2a98_progressive_25fps.mp4
+│   │   ├── W_b492ff67ff341abb_progressive_25fps.mp4
+│   │   ├── X_70864a9ae9f135a2_progressive_25fps.mp4
+│   │   ├── Y_88ebca1b5ce0e20f_progressive_25fps.mp4
+│   │   └── Z_69b37c75e44ca60c_progressive_25fps.mp4
+│   ├── rtmpose_alphabet_test
+│   │   ├── A_first_pose.npz
+│   │   └── A_first_pose_preview.jpg
+│   ├── stage2_backup_20261102
+│   │   ├── generated_keypoints.json
+│   │   ├── generated_skeleton.mp4
+│   │   └── preview_speed.mp4
+│   ├── user_sources
+│   │   ├── F_F.mp4
+│   │   ├── GOING_Go.mp4
+│   │   ├── ME_I_Me_opencv_compatible.mp4
+│   │   └── R_R.mp4
+│   ├── Accelerated_keypoints.json
+│   ├── Accelerated_rtmpose_only.mp4
+│   ├── Accelerated_side_by_side.mp4
+│   ├── drive_inventory.json
+│   ├── drive_inventory_enriched.json
+│   ├── fashion_frame_check.jpg
+│   ├── generated_all_alphabets.json
+│   ├── generated_all_alphabets.mp4
+│   ├── generated_contact_sheet.jpg
+│   ├── generated_F_keypoints.json
+│   ├── generated_F_skeleton.mp4
+│   ├── generated_keypoints.json
+│   ├── generated_S_keypoints.json
+│   ├── generated_S_skeleton.mp4
+│   ├── generated_skeleton.mp4
+│   ├── hand_render_comparison.mp4
+│   ├── preview.jpg
+│   ├── preview_speed.mp4
+│   ├── problem_letters_contact_sheet.jpg
+│   ├── rtmpose_test.jpg
+│   ├── source_faithful_keypoints.json
+│   └── source_faithful_skeleton.mp4
+├── src
+│   ├── __init__.py
+│   ├── catalogue.py
+│   ├── catalogue_before_final_scanner_fix.py
+│   ├── catalogue_before_scanner_fix.py
+│   ├── dataset_loader.py
+│   ├── google_drive_downloader.py
+│   ├── google_drive_importer.py
+│   ├── intelligent_source_selector.py
+│   ├── pose_extractor.py
+│   ├── sign_mapper.py
+│   ├── sign_mapper.py.backup_20261103_110033
+│   ├── sign_mapper_backup_20261104.py
+│   ├── skeleton_renderer.py
+│   ├── text_processor.py
+│   ├── text_processor.py.backup_20261103_110033
+│   ├── video_preprocessor.py
+│   └── video_preprocessor_backup.py
+├── tests
+│   ├── test_dataset_health_scanner.py
+│   ├── test_intelligent_source_selector.py
+│   └── test_sign_mapper.py
+├── tools
+│   ├── apply_pdf_boundary_corrections.py
+│   ├── auto_segment_alphabets.py
+│   ├── build_alphabet_anchor_manifest.py
+│   ├── check_alphabet_manifest_boundaries.py
+│   ├── combine_alphabet_ending_audits.py
+│   ├── create_alphabet_boundary_report.py
+│   ├── create_alphabet_manifest.py
+│   ├── create_corrected_alphabet_manifest.py
+│   ├── create_corrected_alphabet_review_pdf.py
+│   ├── dataset_health_scanner.py
+│   ├── dataset_health_scanner_v1_0_backup.py
+│   ├── dataset_health_scanner_v1_1_backup.py
+│   ├── extract_alphabet_candidates.py
+│   ├── extract_alphabet_clips.py
+│   ├── isl_vocabulary_review.py
+│   ├── preview_alphabet_manifest.py
+│   ├── review_alphabet_boundaries.py
+│   ├── review_alphabet_boundaries_wide.py
+│   ├── review_alphabet_gesture_endings.py
+│   ├── review_alphabet_transitions.py
+│   ├── review_alphabet_transitions_one_frame.py
+│   ├── review_manifest_problem_boundaries.py
+│   ├── review_missing_boundaries.py
+│   ├── review_remaining_alphabet_boundaries.py
+│   ├── review_uncertain_alphabet_boundaries.py
+│   ├── validate_corrected_alphabet_manifest.py
+│   └── validate_extracted_alphabet_clips.py
+├── .env
+├── .gitignore
+├── alphabet_frame_boundary_candidates.csv
+├── app.py
+├── app.py.backup_20261103_110033
+├── app.py.before_balanced_test.bak
+├── app.py.before_hand_scale_fix.bak
+├── app.py.before_hand_stabilization.bak
+├── app.py.before_mediapipe_hand.bak
+├── app.py.before_thumb_pinky_stabilization.bak
+├── app.py.before_timestamp_fix.bak
+├── app.py.before_video_tracking.bak
+├── app.py.with_hand_scale_fix.bak
+├── app_20261104.py
+├── app_backup.py
+├── app_backup041126.py
+├── app_backup_20261026.py
+├── app_backup_20261103.py
+├── app_backup_before_fix.py
+├── app_backup_round7.py
+├── app_before_boundary_fix_20261104.py
+├── app_before_intelligent_source_integration.py
+├── app_before_passive_pose_fix_20261102.py
+├── app_pre_fix_20261102.py
+├── ISL_backup_before_full_scan.zip
+├── process_sign_video.py
+├── project_files.txt
+├── PROJECT_STRUCTURE.txt
+├── README.md
+├── requirements.txt
+├── requirements.txt.backup_20261103_110033
+├── requirements.txt~
+└── test_rtmpose.py

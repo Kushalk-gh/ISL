@@ -1,0 +1,15 @@
+uid,char_index,letter,start_frame,end_frame,validation_reason
+-Oh__ltGnVA_seg000,17,a,139,139,Zero or negative duration
+-Oh__ltGnVA_seg002,12,r,93,93,Zero or negative duration
+48jw74ujIz0_seg000,13,t,88,88,Zero or negative duration
+4CPNNYsARvk_seg002,9,k,98,98,Zero or negative duration
+4DhGy83DK_s_seg002,9,n,83,83,Zero or negative duration
+78N0PfQqC4U_seg000,1,o,12,12,Zero or negative duration
+86K4x4kY9LI_seg000,9,n,109,109,Zero or negative duration
+C9F8n3tTOK4_seg000,11,l,96,96,Zero or negative duration
+J-nRkkZEXmc_seg001,11,f,94,94,Zero or negative duration
+PX8-5iT2fgU_seg004,6,i,48,48,Zero or negative duration
+domxFHfaaVc_seg003,8,r,79,91,Out of bounds (video has 89 frames)
+domxFHfaaVc_seg003,9,a,91,98,Out of bounds (video has 89 frames)
+gf75BherMuQ_seg002,9,e,89,89,Zero or negative duration
+jn-Tz3ClP5I_seg005,8,n,54,54,Zero or negative duration
