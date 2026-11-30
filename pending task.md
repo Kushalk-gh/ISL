@@ -1,38 +1,68 @@
 # ISL Text-to-Skeleton — Pending Tasks and Submission Readiness
 
-**Last updated:** 27 November 2026
+**Last updated:** 30 November 2026
 
-Bro, let's keep the focus on completing the existing ISL-Text-to-Skeleton project. The objective is documentation, verification, bug fixing, backup checks and GitHub submission readiness.
+The objective is to complete the existing ISL-Text-to-Skeleton academic project through documentation, verification, bug fixing, backup checks and GitHub submission readiness.
 
-Do not expand the project with new features. Work only on completing, verifying and documenting the existing implementation.
+**Scope restriction:** Do not expand the project with new features. Focus only on completing, verifying, fixing and documenting the existing implementation.
 
 ## 1. Current project status
 
-The project has made substantial progress, but it is not yet fully verified or submission-ready.
+The documentation update has been committed and pushed successfully. However, the complete application workflow and final submission readiness have not yet been verified.
 
 ### Completed work
 
 - Git backup and bundle verification from an earlier audit.
 - Curated dataset evidence preparation.
 - `.gitignore` updates to exclude private data, videos, archives and unnecessary files.
-- `START_HERE.md` created.
+- `START_HERE.md` created and subsequently completely revised.
 - `PROJECT_TREE.txt` created.
 - GitHub audit branch created and pushed.
 - 11 curated dataset evidence files uploaded.
 - Project title finalized.
 - Expanded `README.md` with project overview, objectives, features, architecture, technologies, setup, execution, testing guidance, dataset requirements and limitations.
-- README formatting checked using `git diff --check`; no whitespace errors remained after correcting the final newline.
+- README formatting checked.
+- `START_HERE.md` updated with Ubuntu/Linux and Windows PowerShell instructions.
+- Startup instructions reviewed for Python 3.11, dependencies, application ports, database, dataset resources and troubleshooting.
+- `pending task.md` added to the Git repository.
+- All three documentation files passed staged whitespace checks.
+- Documentation commit successfully pushed to the GitHub audit branch.
+- Local and remote audit branch synchronization confirmed after the push.
 
-**Latest previously documented GitHub commit:**
-`5ffb861be795153870a7c1cb69e8a6108c6ed0c9`
+### Latest confirmed GitHub commit
 
-**Current audit branch:**
+`cd52c4e`
+
+**Commit message:**
+
+`Complete project documentation and pending task tracker`
+
+**Branch:**
 
 `audit/project-docs-dataset-2026-11-27`
 
-The README update is currently a local modification and must be included in the next documentation commit after final review.
+**Files committed:**
+- `README.md`
+- `START_HERE.md`
+- `pending task.md`
 
-## 2. Pending documentation tasks
+**Commit summary:** 3 files changed, 875 insertions and 57 deletions.
+
+The push completed successfully:
+
+`5ffb861..cd52c4e`
+
+The local branch and `origin/audit/project-docs-dataset-2026-11-27` were confirmed at `cd52c4e`.
+
+### Current Git working-tree status
+
+At the last check, the only untracked file was:
+
+`tests/test_dataset_health_scanner.py`
+
+It must remain untouched until its separate review.
+
+## 2. Documentation tasks
 
 ### Completed
 
@@ -40,25 +70,33 @@ The README update is currently a local modification and must be included in the 
 |---|---|
 | Expand `README.md` | Completed |
 | README formatting verification | Completed |
-| Create `START_HERE.md` | Completed |
+| Create and revise `START_HERE.md` | Completed |
+| Add Ubuntu/Linux instructions | Completed |
+| Add Windows PowerShell instructions | Completed |
+| Correct startup guide clone-branch instructions | Completed |
 | Create `PROJECT_TREE.txt` | Completed |
+| Add `pending task.md` to Git | Completed |
+| Commit and push documentation | Completed |
 
 ### Still pending
 
 | Priority | Task | Required work |
 |---|---|---|
-| High | `START_HERE.md` | Add Windows PowerShell setup instructions alongside Ubuntu instructions. Verify the existing commands and correct the stale clone-branch instruction. |
 | High | Dependency verification | Verify actual imports and installed dependencies inside the project virtual environment, especially MediaPipe. Compare with `requirements.txt`. |
 | Medium | `KK_DIRECTORY_TREE.txt` | Complete the planned secondary directory inventory if still required. |
 | Medium | Test documentation | Record actual test cases, execution commands, results and skipped tests. |
 | Medium | Project limitations | Keep limitations consistent across README and other documentation. |
-| Medium | Empty test file | Inspect `tests/test_dataset_health_scanner.py`; decide whether to implement it or remove it after review. |
+| Medium | Empty test file | Inspect `tests/test_dataset_health_scanner.py`; decide whether it should be implemented or removed after review. |
 
 ### Dependency verification note
 
-The latest package check used `/usr/bin/python3` (Python 3.12.3), with `VIRTUAL_ENV` empty. It did not inspect the active `.venv-isl` environment. Therefore, missing packages reported by that check must not be treated as proof that the project environment lacks those packages.
+The previous package check used `/usr/bin/python3` (Python 3.12.3), with `VIRTUAL_ENV` empty.
+
+It did not verify the actual `.venv-isl` environment. Therefore, missing packages reported by that check must not be treated as proof that the project's virtual environment lacks those packages.
 
 The active SQLite database, `database/isl_catalog.db`, was confirmed as tracked by Git.
+
+MediaPipe is not declared in `requirements.txt`. Its compatible version and complete hand-processing workflow still require verification.
 
 ## 3. Pending technical verification
 
@@ -82,18 +120,32 @@ Documentation must describe actual application behaviour, not assumed functional
 | Task | Status |
 |---|---|
 | Local Git backup | Previously verified |
-| GitHub audit branch | Previously pushed |
+| GitHub audit branch | Push confirmed |
 | Curated dataset evidence | Uploaded |
 | Google Drive complete backup | Completion not confirmed |
 | Git bundle/archive contents | Needs final contents verification |
+| Audit branch synchronization | Confirmed at `cd52c4e` |
 | Merge audit branch into intended submission branch | Not yet decided |
 | Final Git working-tree review | Pending |
-| Updated README and pending-task file Git commit | Pending |
-| Push updated documentation commit | Pending |
+| Documentation commit and push | Completed |
 
-Preserve the existing backup branch. Avoid unnecessary force-pushes.
+### Backup branch warning
 
-The audit branch has not been merged into `main`. The previous live GitHub fetch attempt timed out, so cached remote-tracking information must not be treated as fresh confirmation of GitHub state.
+The backup branch is:
+
+`backup/pre-hand-rendering-2026-11-13`
+
+The last local tracking output reported this branch as 4 commits ahead and 4 commits behind its remote-tracking branch.
+
+This relationship requires investigation before any synchronization.
+
+- Preserve the backup branch.
+- Do not reset or delete it.
+- Do not force-push it.
+- Do not merge it without reviewing the commit differences.
+- Do not treat cached remote-tracking information as fresh remote confirmation.
+
+The audit branch has not been merged into `main`.
 
 ## 5. Final end-to-end testing
 
@@ -128,15 +180,26 @@ The following test files are relevant to the current project audit:
 - `tests/test_sign_mapper.py`
 - `tests/test_dataset_health_scanner.py`
 
-The scanner test file was previously found to be empty and untracked. It must be inspected before deciding whether to implement or remove it. Do not describe it as a functioning test until verified.
+The scanner test file was previously found to be empty and untracked.
 
-The README currently documents the available test areas and the command:
+It must be inspected before deciding whether to implement or remove it. Do not describe it as a functioning test until verified.
+
+The README documents the test command:
 
 ```bash
 python -m pytest tests -q
 ```
 
 Actual test results still need to be recorded from the configured project environment.
+
+Record:
+- Total tests collected.
+- Passed tests.
+- Failed tests.
+- Skipped tests.
+- Any errors caused by missing optional resources or dependencies.
+
+Do not count skipped tests as passed tests.
 
 ## 7. Dataset and resource verification
 
@@ -187,36 +250,40 @@ This is a target documentation view, not a claim that every listed file or direc
 
 Follow this order to avoid repeatedly revisiting the same files.
 
-1. **README.md** — completed.
-2. **pending task.md** — update and include in the documentation commit.
-3. **START_HERE.md** — add Windows PowerShell instructions and verify Ubuntu setup.
-4. **Directory documentation** — finish `PROJECT_TREE.txt` and `KK_DIRECTORY_TREE.txt` as required.
-5. **Dependency verification** — inspect the actual project virtual environment.
-6. **Application verification** — run the complete text-to-skeleton pipeline and investigate remaining issues.
-7. **Test review** — run tests, record results and resolve the empty scanner test file.
+1. **Documentation submission** — README, START_HERE and pending task tracker committed and pushed. Completed.
+2. **Update pending task tracker** — record this completed documentation submission. Current task.
+3. **Directory documentation** — verify `PROJECT_TREE.txt` and complete `KK_DIRECTORY_TREE.txt` if required.
+4. **Dependency verification** — inspect the actual project virtual environment and compare installed packages with `requirements.txt`.
+5. **Application verification** — run the complete text-to-skeleton pipeline and investigate remaining issues.
+6. **Test review** — run tests, record results and resolve the empty scanner test file.
+7. **Dataset and resource verification** — check database, model, sign-video dataset and curated evidence.
 8. **Backup verification** — confirm Google Drive contents and Git bundle.
-9. **Final GitHub audit** — review the branch, working tree and remote synchronization; decide on merging.
+9. **Final GitHub audit** — review the audit branch, backup branch, working tree and remote synchronization; decide on merging.
 10. **Submission readiness** — complete the final documentation, dependency, execution and verification review.
 
 ## 10. Immediate Git task
 
-The next documentation update should include only:
+The documentation commit has already been completed and pushed.
 
-- `README.md`
-- `pending task.md`
+The next Git task is to update this tracker so it accurately records the completed documentation submission.
 
-Before committing:
+For that update:
 
 - Review the complete diff.
-- Confirm both files are included.
-- Confirm no unrelated files are staged.
-- Preserve `tests/test_dataset_health_scanner.py` until its separate review.
-- Confirm the current branch and remote status.
+- Stage only `pending task.md`.
+- Do not stage `tests/test_dataset_health_scanner.py`.
+- Confirm the current branch.
+- Check staged whitespace.
+- Commit and push the tracker update only after review.
 
 Do not stage, commit or push unrelated files.
 
 ## Final objective
 
-Bro, don't add new features now. Our objective is to make the existing implementation stable, verifiable, properly documented and easy for another person to run.
+Bro, don't add new features now.
+
+Our objective is to make the existing implementation stable, verifiable, properly documented and easy for another person to run.
 
 Complete each task only after checking the actual project. Keep the documentation honest about limitations and distinguish completed work from pending verification.
+
+The project should be described as submission-ready only after the required technical checks and final validation have actually been completed.
