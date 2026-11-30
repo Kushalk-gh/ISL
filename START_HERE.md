@@ -1,33 +1,36 @@
 # ISL Text-to-Skeleton — Startup Guide
 
-This guide explains how to set up and run the ISL Text-to-Skeleton project on Ubuntu.
+This guide explains how to configure and run the ISL Text-to-Skeleton project on Ubuntu/Linux and Windows using Python 3.11.
 
 ## 1. Project overview
 
-The application converts entered text into an ISL-oriented gloss sequence, finds corresponding sign-video clips, processes selected video using pose estimation and hand tracking, and generates a skeleton-rendered video.
+The application accepts text, processes it into an ISL-oriented gloss sequence, searches for corresponding sign-video resources, processes available video using pose-estimation components, and generates a 2D skeleton visualization.
 
 Main technologies:
+
 - Python 3.11
 - Streamlit
-- OpenCV
-- RTMLib and ONNX Runtime (RTMPose inference)
-- MediaPipe Hand Landmarker
+- OpenCV (`opencv-contrib-python`)
+- RTMLib and ONNX Runtime
+- MediaPipe Hand Landmarker (additional dependency)
 - FFmpeg
 - SQLite
+- NLTK (optional/recommended language resources)
 
-This is a project prototype. Its output depends on the available sign-video vocabulary and the quality of the source clips. It should not be considered a complete or fluent ISL translation system.
+This is an academic project prototype. Its output depends on vocabulary coverage, available sign-video resources, and pose-estimation quality. It is not a complete or fluent ISL translation system.
 
 ## 2. Prerequisites
 
-Use Ubuntu or a compatible Linux environment.
+### Ubuntu/Linux
 
-Install:
+Required:
+
 - Python 3.11
 - Python virtual-environment support
 - Git
 - FFmpeg
 
-Example Ubuntu commands:
+Install the system dependencies:
 
 ```bash
 sudo apt update
@@ -42,21 +45,43 @@ git --version
 ffmpeg -version
 ```
 
-## 3. Get the project
+### Windows
 
-Clone the repository:
+Required:
 
-```bash
-git clone -b backup/pre-hand-rendering-2026-11-13 \
-  https://github.com/Kushalk-gh/ISL.git
-cd ISL
+- Windows 10 or Windows 11
+- Python 3.11
+- Git for Windows
+- FFmpeg installed and available through PATH
+
+Verify the installations in PowerShell:
+
+```powershell
+py -3.11 --version
+git --version
+ffmpeg -version
 ```
+
+If a command is not recognized, install the corresponding software and reopen PowerShell.
+
+## 3. Get the project
 
 The GitHub repository is private. The authenticated GitHub account must have repository access.
 
-If the project is already present locally, open its project directory instead of cloning it again.
+Clone the current project audit branch:
+
+```bash
+git clone -b audit/project-docs-dataset-2026-11-27 https://github.com/Kushalk-gh/ISL.git
+cd ISL
+```
+
+If the project is already available locally, open its existing project directory instead of cloning it again.
+
+The audit branch is separate from `main` and has not been merged into it. Use the branch containing the project version you intend to run.
 
 ## 4. Create and activate a virtual environment
+
+### Ubuntu/Linux
 
 From the project root:
 
@@ -65,38 +90,102 @@ python3.11 -m venv .venv
 source .venv/bin/activate
 ```
 
-Upgrade pip and install the project dependencies:
+### Windows PowerShell
+
+From the project root:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks virtual-environment activation because of its execution policy, use the following command for the current terminal session:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+Alternatively, use the virtual environment's Python executable directly:
+
+```powershell
+.\.venv\Scripts\python.exe --version
+```
+
+## 5. Install Python dependencies
+
+Activate the virtual environment first.
+
+Upgrade pip:
 
 ```bash
 python -m pip install --upgrade pip
+```
+
+Install project dependencies:
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
-Download the recommended NLTK WordNet data:
+The project uses `opencv-contrib-python`. Do not install `opencv-python` alongside it because both packages provide the `cv2` module.
+
+### MediaPipe dependency
+
+The application contains MediaPipe-based hand-landmark processing, but MediaPipe is not declared in `requirements.txt`.
+
+If hand-landmark functionality is required, install a MediaPipe version compatible with the project's Python environment. The compatible version and complete hand-processing workflow must be verified separately before treating this dependency as fully configured.
+
+The model file is:
+
+```text
+models/hand_landmarker.task
+```
+
+### NLTK resources
+
+NLTK is an optional/recommended language-resource dependency.
+
+If NLTK is installed, download the recommended WordNet resources:
 
 ```bash
 python -m nltk.downloader wordnet omw-1.4
 ```
 
-The project uses `opencv-contrib-python`. Do not install `opencv-python` alongside it because both packages provide the `cv2` module.
+### FFmpeg
 
-FFmpeg is a system dependency and must be installed separately using the Ubuntu package manager.
+FFmpeg is a system dependency, not a Python package.
 
-## 5. Check required project files
+On Ubuntu:
 
-The following files are important:
+```bash
+sudo apt install ffmpeg
+```
+
+On Windows, install FFmpeg and ensure its executable directory is included in the system PATH.
+
+Verify:
+
+```bash
+ffmpeg -version
+```
+
+## 6. Check required project files and resources
+
+Important project files:
 
 | Path | Purpose |
 |---|---|
 | `app.py` | Main Streamlit application |
-| `requirements.txt` | Python dependencies |
+| `requirements.txt` | Python dependency list |
 | `database/isl_catalog.db` | Active SQLite catalogue |
 | `database/schema.sql` | Database schema |
-| `models/hand_landmarker.task` | MediaPipe hand-landmark model |
-| `src/` | Application processing and matching modules |
+| `models/hand_landmarker.task` | MediaPipe hand-landmarker model |
+| `src/` | Processing, matching and rendering modules |
 | `tools/` | Dataset and vocabulary utilities |
+| `tests/` | Automated test files |
 
-Check that the main files exist:
+### Ubuntu/Linux resource check
 
 ```bash
 test -f app.py && echo "Main application found"
@@ -104,30 +193,67 @@ test -f database/isl_catalog.db && echo "Database found"
 test -f models/hand_landmarker.task && echo "Hand model found"
 ```
 
-The application also needs access to its sign-video source clips. Keep the required dataset files in the locations expected by the application or configure the supported source/import workflow. The raw video dataset is maintained separately from the GitHub source repository.
+### Windows PowerShell resource check
 
-If Google Drive import is used, configure the required access credentials through the application's supported configuration process. Never commit credentials, `.env` secrets, or token files to GitHub.
+```powershell
+Test-Path app.py
+Test-Path database/isl_catalog.db
+Test-Path models/hand_landmarker.task
+```
 
-## 6. Run the main application
+The active SQLite catalogue and hand-landmarker model are included in the repository version documented by this guide.
 
-Activate the virtual environment and run:
+### Sign-video dataset
+
+The raw sign-video dataset is maintained separately from the GitHub source repository.
+
+A successful Git clone does not guarantee that all sign-video resources are available locally. Obtain the required dataset files from the approved project storage location and configure their paths as expected by the application.
+
+If Google Drive import is used, configure the required access credentials through the supported configuration process.
+
+Never commit credentials, access tokens, private `.env` files or authentication tokens to GitHub.
+
+## 7. Run the main application
+
+Activate the virtual environment before running the application.
+
+### Ubuntu/Linux
 
 ```bash
 source .venv/bin/activate
 python -m streamlit run app.py --server.port 8501
 ```
 
-Open the application in a browser:
+### Windows PowerShell
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m streamlit run app.py --server.port 8501
+```
+
+Open the application:
 
 http://localhost:8501
 
-Stop the application with `Ctrl+C`.
+The main interface allows users to enter text, analyse a sentence, inspect the generated gloss sequence, and preview or download skeleton output when the required resources are available.
 
-## 7. Run the vocabulary review utility
+Stop the application using `Ctrl+C`.
 
-The separate vocabulary review utility can be started with:
+## 8. Run the vocabulary review utility
+
+The project includes a separate vocabulary review interface.
+
+### Ubuntu/Linux
 
 ```bash
+source .venv/bin/activate
+python -m streamlit run tools/isl_vocabulary_review.py --server.port 8502
+```
+
+### Windows PowerShell
+
+```powershell
+.\.venv\Scripts\Activate.ps1
 python -m streamlit run tools/isl_vocabulary_review.py --server.port 8502
 ```
 
@@ -135,76 +261,170 @@ Open:
 
 http://localhost:8502
 
-Stop it with `Ctrl+C`.
+Stop the utility using `Ctrl+C`.
 
-## 8. Run tests
+## 9. Run tests
 
-Run the project tests:
+Activate the project virtual environment before running tests.
 
 ```bash
 python -m pytest tests -q
 ```
 
-Some tests may be skipped when their optional data or external resources are unavailable. Review the test output rather than treating skipped tests as failures.
+Some tests may be skipped when optional data or external resources are unavailable.
 
-## 9. Useful maintenance utilities
+Review the actual pytest output. Do not treat skipped tests as passed tests, and do not claim that the entire application workflow has been verified solely because individual unit tests pass.
 
-Dataset health scanner:
+## 10. Useful maintenance utilities
+
+### Dataset health scanner
+
+Display available scanner commands:
 
 ```bash
 python tools/dataset_health_scanner.py --help
 ```
 
-Other scripts under `tools/` support alphabet segmentation, extraction, boundary review, and validation. Check each script's help or usage instructions before running it.
+Other scripts under `tools/` support alphabet extraction, segmentation, boundary review and validation. Check each script's usage instructions before running it.
 
-Generated videos, frame images, scan reports, and intermediate processing files are stored under `output/`. These are generated artifacts and are not all required to launch the main application.
+### Generated output
 
-## 10. Troubleshooting
+Generated videos, keypoint files, scan reports and intermediate processing files are maintained under:
 
-**Missing Python module**
+```text
+output/
+```
 
-Activate the virtual environment and reinstall dependencies:
+The main application uses these output paths:
+
+```text
+output/generated_skeleton.mp4
+output/generated_keypoints.json
+```
+
+These are generated artifacts and are not required to be present before launching the application.
+
+## 11. Database information
+
+The project uses SQLite for its vocabulary catalogue.
+
+Important files:
+
+```text
+database/
+├── isl_catalog.db
+└── schema.sql
+```
+
+- `isl_catalog.db` is the active catalogue.
+- `schema.sql` describes the database schema.
+- Historical database snapshots and backup files are not the active database.
+
+Do not replace the active database with an old backup unless intentionally restoring an earlier catalogue state.
+
+## 12. Troubleshooting
+
+### Python command not found
+
+Check Python 3.11:
+
+Ubuntu:
 
 ```bash
-source .venv/bin/activate
+python3.11 --version
+```
+
+Windows PowerShell:
+
+```powershell
+py -3.11 --version
+```
+
+### Missing Python module
+
+Activate the project virtual environment and reinstall the declared dependencies:
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
-**FFmpeg not found**
+If the missing module is MediaPipe, remember that it is not declared in `requirements.txt` and must be handled separately.
+
+### FFmpeg not found
+
+Ubuntu:
 
 ```bash
 sudo apt install ffmpeg
 ffmpeg -version
 ```
 
-**MediaPipe model missing**
+Windows: verify that FFmpeg is installed and its executable directory is included in PATH. Reopen the terminal after changing PATH.
 
-Verify that this file exists:
+### MediaPipe model missing
+
+Verify the model file:
+
+Ubuntu:
 
 ```bash
 ls -lh models/hand_landmarker.task
 ```
 
-**Database missing**
+Windows PowerShell:
 
-Verify the active database:
+```powershell
+Get-Item models/hand_landmarker.task
+```
+
+### Database missing
+
+Ubuntu:
 
 ```bash
 ls -lh database/isl_catalog.db
 ```
 
-Do not replace the active database with an old backup unless you intentionally want to restore an earlier catalogue state.
+Windows PowerShell:
 
-**No sign clips found**
+```powershell
+Get-Item database/isl_catalog.db
+```
 
-Check that the required source-video dataset is available and that its configured paths match the project setup. The GitHub repository does not contain the complete raw video dataset.
+Do not replace the active database with an old backup without checking the intended catalogue state.
 
-## 11. Important repository and data notes
+### No sign clips found
 
-- Do not commit `.env`, credentials, access tokens, or virtual environments.
-- Raw videos and ZIP archives are maintained separately from GitHub.
+Check that the required source-video dataset is available and that its configured paths match the application setup.
+
+The raw video dataset is not included in the GitHub source repository.
+
+### PowerShell virtual-environment activation blocked
+
+For the current PowerShell session only:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+## 13. Important repository and data notes
+
+- Do not commit `.env` files containing secrets, credentials or access tokens.
+- Do not commit virtual environments.
+- Raw sign videos and large ZIP archives are maintained separately from GitHub.
 - Historical database snapshots and local backups are not the active database.
 - Generated output is maintained separately; only selected project metadata is tracked.
-- Preserve the active database and the MediaPipe model when preparing a working copy.
+- Preserve the active SQLite database and the hand-landmarker model when preparing a working copy.
 - Keep the project repository and its external dataset backups synchronized when making important changes.
+- The application is an academic prototype; its output should be evaluated within the documented vocabulary, dataset and pose-estimation limitations.
 
+## 14. Project documentation
+
+Refer to the following files for additional project information:
+
+- `README.md` — project overview, architecture, features, setup and limitations.
+- `PROJECT_TREE.txt` — project structure overview.
+- `pending task.md` — remaining documentation, verification and submission tasks.
+
+Complete the pending verification tasks before describing the project as fully tested or submission-ready.
